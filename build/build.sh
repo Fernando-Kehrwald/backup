@@ -19,6 +19,7 @@ for app in Servidor Cliente; do
 done
 cp docs/Manual.html dist/ 2>/dev/null || true
 cp docs/MANUAL.md dist/Manual.md 2>/dev/null || true
+cp docs/REDE_FIREWALL.md docs/LIMITACOES.md dist/ 2>/dev/null || true
 cp build/servidor.txt.exemplo dist/ 2>/dev/null || true
 echo "Pronto! Arquivos em: $(pwd)/dist"
 ls -lh dist

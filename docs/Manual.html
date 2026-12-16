@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Manual do Backup Escola</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;max-width:960px;margin:24px auto;padding:0 20px;color:#1f2937;line-height:1.55}
+h1{color:#0f3d6e;border-bottom:3px solid #2563eb;padding-bottom:6px} h2{color:#0f3d6e;margin-top:34px;border-bottom:1px solid #dde3ea;padding-bottom:4px} h3{color:#185a9d}
+table{border-collapse:collapse;width:100%;margin:10px 0} th,td{border:1px solid #dde3ea;padding:6px 9px;text-align:left;vertical-align:top} th{background:#f3f6fa}
+code{background:#f3f6fa;padding:1px 4px;border-radius:4px} pre{background:#f3f6fa;padding:12px;border-radius:6px;overflow:auto} pre code{background:none;padding:0}
+blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;background:#eff6ff}
+</style></head><body>
+<h1 id="manual-do-backup-escola">Manual do Backup Escola</h1>
+<p>Sistema de backup e restauração centralizado para migrar os arquivos dos notebooks da escola para equipamentos novos.</p>
+<ul>
+<li><strong>Servidor.exe</strong> fica no computador central. Ele comanda tudo e guarda os backups.</li>
+<li><strong>Cliente.exe</strong> roda em cada notebook, direto do pendrive, sem instalar nada. Ele só obedece ao servidor.</li>
+</ul>
+<blockquote>
+<p>Nenhum arquivo dos notebooks é apagado ou alterado. O backup só <strong>lê</strong> os arquivos. A restauração só <strong>cria</strong> arquivos (e substitui um arquivo apenas se você escolher essa opção).</p>
+</blockquote>
+<hr />
+<h2 id="1-preparacao-uma-vez">1. Preparação (uma vez)</h2>
+<h3 id="11-computador-central-servidor">1.1 Computador central (servidor)</h3>
+<ol>
+<li>Copie o <code>Servidor.exe</code> para uma pasta do computador central, por exemplo <code>C:\BackupEscola\</code>.</li>
+<li>Ligue o HD externo ou escolha o disco que vai guardar os backups. Prefira um disco <strong>NTFS</strong> ou <strong>exFAT</strong>. Discos FAT32 não aceitam arquivos maiores que 4 GB.</li>
+<li>Abra o <code>Servidor.exe</code>.
+   * Na primeira vez, ele pede a <strong>pasta de destino</strong>. Exemplo: <code>E:\BACKUPS_ESCOLA</code>.
+   * Se o Windows perguntar sobre o <strong>Firewall</strong>, marque <strong>Redes privadas</strong> e <strong>Redes públicas</strong> e clique em <strong>Permitir</strong>.
+   * Se não apareceu a pergunta, ou se os notebooks não encontram o servidor, abra <strong>⚙ Configurações → Rede → Configurar firewall automaticamente</strong>.</li>
+<li>No topo da janela aparece o <strong>IP deste computador</strong>, por exemplo <code>192.168.0.10</code>. Anote esse número.</li>
+</ol>
+<blockquote>
+<p>Deixe o computador central ligado na tomada e com a suspensão desativada. Enquanto há backups em andamento, o servidor impede que o Windows entre em suspensão.</p>
+</blockquote>
+<h3 id="12-pendrive">1.2 Pendrive</h3>
+<ol>
+<li>Copie o <code>Cliente.exe</code> para o pendrive.</li>
+<li>Opcional, mas recomendado em redes Wi-Fi: crie no pendrive um arquivo <code>servidor.txt</code> com o IP do servidor, por exemplo <code>192.168.0.10</code>. Há um modelo pronto em <code>servidor.txt.exemplo</code>.</li>
+</ol>
+<hr />
+<h2 id="2-conectando-os-notebooks">2. Conectando os notebooks</h2>
+<ol>
+<li>Conecte o notebook à <strong>mesma rede</strong> do servidor. Use cabo se puder, porque é bem mais rápido.</li>
+<li>Abra o <code>Cliente.exe</code> pelo pendrive e confirme a pergunta do Windows (<strong>Sim</strong>). O cliente precisa de permissão de administrador para ler os arquivos de todos os usuários.</li>
+<li>O cliente procura o servidor sozinho. Quando conecta, a bolinha fica <strong>verde</strong> e aparece "Conectado ao servidor".
+   * Se ele não encontrar o servidor, digite o IP no campo <strong>IP do servidor</strong> e clique em <strong>Conectar</strong>.</li>
+<li>Em poucos segundos o notebook aparece na tabela do servidor, com o nome, o usuário, o IP, o fabricante, o modelo, o número de série, o sistema e os discos.</li>
+</ol>
+<blockquote>
+<p>Pode abrir o cliente em 20, 30 ou mais notebooks ao mesmo tempo. O servidor organiza a fila.</p>
+<p>Você pode tirar o pendrive depois que o cliente abrir? <strong>Não.</strong> O programa roda a partir do pendrive. Deixe o pendrive conectado até o backup terminar, ou copie o <code>Cliente.exe</code> para a Área de Trabalho do notebook e rode de lá (não é preciso instalar).</p>
+</blockquote>
+<hr />
+<h2 id="3-identificando-cada-notebook">3. Identificando cada notebook</h2>
+<p>Clique no notebook na tabela e depois em <strong>✎ Editar identificação</strong> (ou dê dois cliques na linha). Preencha:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Para que serve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsável</td>
+<td>Nome do professor ou funcionário. Entra no nome da pasta.</td>
+</tr>
+<tr>
+<td>Número de patrimônio</td>
+<td>Aparece nos relatórios.</td>
+</tr>
+<tr>
+<td>Setor / turma</td>
+<td>Aparece nos relatórios e pode entrar no nome da pasta.</td>
+</tr>
+<tr>
+<td>Observações</td>
+<td>Anotações livres.</td>
+</tr>
+<tr>
+<td>Nome da pasta</td>
+<td>Opcional. Substitui o padrão para este notebook.</td>
+</tr>
+<tr>
+<td>Limite de velocidade</td>
+<td>Opcional. Limita a velocidade só deste notebook.</td>
+</tr>
+</tbody>
+</table>
+<p>A janela mostra como vai ficar o nome da pasta. Tudo é salvo no servidor, e na próxima vez que o notebook conectar os dados continuam lá.</p>
+<p>O padrão do nome da pasta fica em <strong>Configurações → Geral</strong>. Exemplos:</p>
+<ul>
+<li><code>{responsavel} - {computador}</code> → <code>Maria Silva - NOTEBOOK01</code> (padrão)</li>
+<li><code>{setor} - {responsavel} - {patrimonio}</code> → <code>5º ano - Maria Silva - PAT-001</code></li>
+</ul>
+<hr />
+<h2 id="4-fazendo-o-backup">4. Fazendo o backup</h2>
+<h3 id="41-modos">4.1 Modos</h3>
+<table>
+<thead>
+<tr>
+<th>Modo</th>
+<th>O que copia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rápido</strong></td>
+<td>Área de Trabalho, Documentos, Downloads, Imagens, Vídeos, Músicas, Favoritos, OneDrive e dados dos navegadores, de todos os usuários.</td>
+</tr>
+<tr>
+<td><strong>Completo</strong> (recomendado)</td>
+<td>O perfil inteiro de cada usuário, menos AppData e arquivos de sistema. Também faz uma <strong>varredura complementar</strong> nos discos, que procura documentos, imagens, vídeos, planilhas etc. fora dos perfis (ex.: <code>C:\Material Escolar</code>, <code>D:\Fotos</code>). Pastas do Windows, Arquivos de Programas, temporários, caches, lixeira, <code>pagefile.sys</code> e <code>hiberfil.sys</code> são ignorados.</td>
+</tr>
+<tr>
+<td><strong>Personalizado</strong></td>
+<td>Você escolhe as pastas pessoais, se copia o restante do perfil, a varredura complementar e extensões adicionais. Também pode escolher pastas específicas de cada notebook (veja 4.4).</td>
+</tr>
+<tr>
+<td><strong>Incremental</strong></td>
+<td>Depois de um backup já feito, copia só arquivos <strong>novos ou alterados</strong>, na mesma pasta do último backup. Ideal para atualizar na véspera da troca dos notebooks.</td>
+</tr>
+</tbody>
+</table>
+<p>As pastas pessoais são encontradas mesmo quando foram <strong>movidas</strong> para outro disco ou <strong>redirecionadas</strong> para o OneDrive.</p>
+<h3 id="42-iniciando">4.2 Iniciando</h3>
+<ul>
+<li><strong>▶ Iniciar backup de todos</strong>: inicia em todos os notebooks conectados, no modo padrão definido em Configurações.</li>
+<li><strong>▶ Iniciar backup dos selecionados</strong>: marque as caixas dos notebooks na tabela (ou clique em uma linha) e escolha o modo e as opções.</li>
+<li><strong>🔍 Analisar arquivos</strong>: só conta os arquivos e o tamanho, sem copiar. Depois da análise, "Iniciar backup dos selecionados" aproveita a lista pronta. Use para conferir se há espaço suficiente no destino.</li>
+</ul>
+<p>No máximo <strong>N</strong> notebooks transferem ao mesmo tempo. O padrão é 5 e o número é ajustável em Configurações. Os outros aparecem como <strong>Na fila</strong> e começam sozinhos quando abre uma vaga.</p>
+<h3 id="43-acompanhando">4.3 Acompanhando</h3>
+<p>Os indicadores do topo mostram: computadores conectados, backups em andamento, na fila, concluídos, com erro, total de arquivos transferidos, volume transferido, velocidade total e <strong>espaço livre no destino</strong>.</p>
+<p>Na tabela, cada notebook mostra o progresso, a velocidade, o tempo restante e a situação:</p>
+<table>
+<thead>
+<tr>
+<th>Situação</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aguardando conexão</td>
+<td>O notebook está desconectado.</td>
+</tr>
+<tr>
+<td>Analisando</td>
+<td>O cliente está listando os arquivos.</td>
+</tr>
+<tr>
+<td>Na fila</td>
+<td>Aguardando uma vaga para transferir.</td>
+</tr>
+<tr>
+<td>Transferindo</td>
+<td>Copiando.</td>
+</tr>
+<tr>
+<td>Verificando</td>
+<td>Conferindo quantidade, tamanho e SHA-256.</td>
+</tr>
+<tr>
+<td>Concluído</td>
+<td>Tudo copiado e conferido.</td>
+</tr>
+<tr>
+<td>Concluído com avisos</td>
+<td>Terminou, mas alguns arquivos não puderam ser copiados. Veja a aba "Arquivos com erro".</td>
+</tr>
+<tr>
+<td>Pausado / Interrompido</td>
+<td>Parado. Continua do ponto em que parou.</td>
+</tr>
+<tr>
+<td>Sem espaço</td>
+<td>O destino ficou sem espaço. Libere espaço ou troque o destino e clique em Retomar.</td>
+</tr>
+<tr>
+<td>Cancelado / Falhou</td>
+<td>Encerrado.</td>
+</tr>
+</tbody>
+</table>
+<p>Clique em um notebook para ver os <strong>detalhes</strong> no painel à direita: arquivo atual, quantidade total e restante, tamanho, usuários, discos, pastas selecionadas, categorias de arquivos, arquivos com erro e o histórico.</p>
+<h3 id="44-selecionando-pastas-de-um-notebook">4.4 Selecionando pastas de um notebook</h3>
+<p>Selecione um notebook conectado e clique em <strong>📂 Selecionar pastas</strong>. Aparece a árvore de pastas <strong>do notebook</strong>, lida pela rede:</p>
+<ul>
+<li>👤 <strong>Usuário marcado</strong>: o perfil é copiado, de acordo com as opções da esquerda.</li>
+<li>💽 <strong>Disco marcado</strong>: faz a varredura complementar nesse disco.</li>
+<li>📁 <strong>Pasta marcada dentro de algo desmarcado</strong>: copia <strong>todos</strong> os arquivos dessa pasta.</li>
+<li>📁 <strong>Pasta desmarcada dentro de algo marcado</strong>: essa pasta <strong>não</strong> é copiada.</li>
+</ul>
+<p>Clique em <strong>Salvar configuração</strong> ou em <strong>Salvar e iniciar backup</strong>. A configuração fica gravada para esse notebook e é usada sempre que a opção "Usar a configuração individual" estiver marcada. Para voltar ao normal, clique em <strong>Remover configuração individual</strong>.</p>
+<h3 id="45-controles">4.5 Controles</h3>
+<table>
+<thead>
+<tr>
+<th>Botão</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⏸ Pausar</td>
+<td>Para a transferência. Nada se perde.</td>
+</tr>
+<tr>
+<td>⏵ Retomar</td>
+<td>Continua de onde parou, inclusive no meio de um arquivo grande.</td>
+</tr>
+<tr>
+<td>✖ Cancelar</td>
+<td>Encerra. O que já foi copiado continua no servidor.</td>
+</tr>
+<tr>
+<td>↻ Repetir arquivos com erro</td>
+<td>Tenta de novo apenas os arquivos que falharam (ex.: arquivo que estava aberto).</td>
+</tr>
+<tr>
+<td>⇅ Alterar prioridade</td>
+<td>Alta, normal ou baixa. Os de prioridade alta saem da fila primeiro.</td>
+</tr>
+<tr>
+<td>📁 Abrir pasta do backup</td>
+<td>Abre a pasta do backup no Explorer.</td>
+</tr>
+<tr>
+<td>📄 Visualizar relatório</td>
+<td>Abre o relatório individual.</td>
+</tr>
+<tr>
+<td>📊 Relatório geral</td>
+<td>Gera e abre o relatório de todos os notebooks.</td>
+</tr>
+<tr>
+<td>⟳ Atualizar lista</td>
+<td>Pede de novo os dados dos notebooks (usuários, discos, navegadores abertos).</td>
+</tr>
+<tr>
+<td>🗑 Remover da lista</td>
+<td>Tira da lista um notebook desconectado. Os backups não são apagados.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="46-se-algo-der-errado-no-meio">4.6 Se algo der errado no meio</h3>
+<ul>
+<li><strong>O notebook desligou, a rede caiu ou o cliente foi fechado</strong>: a situação muda para "Interrompido". Abra o cliente de novo. O backup continua sozinho de onde parou, se a opção "Retomar automaticamente" estiver ligada (padrão).</li>
+<li><strong>O servidor foi fechado ou o computador central reiniciou</strong>: abra o servidor de novo. Os trabalhos incompletos aparecem como interrompidos e continuam quando os notebooks reconectarem.</li>
+<li><strong>Arquivos em uso</strong> (ex.: planilha aberta): o cliente tenta ler pela Cópia de Sombra do Windows (VSS). Se não der, o arquivo fica com erro. Feche o programa e use "Repetir arquivos com erro".</li>
+<li><strong>Navegador aberto</strong>: o servidor avisa. Peça para fechar o navegador antes do backup, para copiar favoritos e configurações com segurança.</li>
+</ul>
+<hr />
+<h2 id="5-como-os-arquivos-ficam-organizados">5. Como os arquivos ficam organizados</h2>
+<pre><code>E:\BACKUPS_ESCOLA\
+├── Relatório Geral.html / .csv
+└── Maria Silva - NOTEBOOK01\
+    └── 15-03-2026_14-30\
+        ├── Relatório.html / Relatório.csv
+        ├── Maria\
+        │   ├── Área de Trabalho\
+        │   ├── Documentos\
+        │   ├── Downloads\
+        │   ├── Imagens\
+        │   ├── Vídeos\
+        │   ├── Músicas\
+        │   ├── Favoritos\
+        │   ├── OneDrive\
+        │   ├── Navegadores\
+        │   │   ├── Chrome\Default\  (favoritos, configurações, Favoritos para importar.html, Extensões instaladas.txt)
+        │   │   ├── Edge\...
+        │   │   ├── Firefox\...
+        │   │   └── LEIA-ME - Senhas e migração.txt
+        │   └── (outras pastas do perfil)
+        ├── Professor\...
+        └── Outros Arquivos\
+            ├── Disco C\Material Escolar\...
+            └── Disco D\Fotos\...
+</code></pre>
+<ul>
+<li>Os arquivos ficam no <strong>formato original</strong>. Não existe formato proprietário: dá para abrir direto pelo Explorer.</li>
+<li>As datas de criação e de modificação são preservadas.</li>
+<li>Um arquivo encontrado duas vezes (ex.: por atalho ou junção) é copiado uma vez só.</li>
+<li>Arquivos do OneDrive que estão <strong>só na nuvem</strong> não são baixados. Eles aparecem no relatório como "somente na nuvem", porque já estão salvos na conta Microsoft do usuário.</li>
+</ul>
+<hr />
+<h2 id="6-relatorios">6. Relatórios</h2>
+<p>O <strong>Relatório.html</strong> de cada backup tem a identificação do equipamento, os usuários, os discos, as quantidades, o tamanho, o tempo, as pastas incluídas, as categorias de arquivos, os arquivos com erro e os motivos, os arquivos ignorados, os arquivos somente na nuvem e o resultado da verificação (quantidade, tamanho e SHA-256). O <strong>Relatório.csv</strong> traz a lista de arquivos e abre no Excel.</p>
+<p>O <strong>Relatório Geral</strong> lista todos os notebooks com o responsável, o patrimônio, a situação, a quantidade, o tamanho e a pasta.</p>
+<hr />
+<h2 id="7-restauracao-no-notebook-novo">7. Restauração no notebook novo</h2>
+<ol>
+<li>Ligue o notebook novo e <strong>entre no Windows com cada usuário que vai receber arquivos</strong> pelo menos uma vez. Isso cria a pasta do perfil.</li>
+<li>Abra o <code>Cliente.exe</code> no notebook novo. Ele aparece na tabela do servidor.</li>
+<li>Selecione o notebook novo e clique em <strong>⤓ Iniciar restauração</strong>.</li>
+<li>Na janela:</li>
+<li><strong>Backup de origem</strong>: escolha o backup na lista ou clique em "Procurar outra pasta de backup" (ex.: backup em outro HD).</li>
+<li><strong>Usuários</strong>: diga para qual usuário do notebook novo vai cada usuário do backup. Escolha "(não restaurar)" para pular um usuário. O <strong>usuário principal</strong> recebe os "Outros Arquivos".</li>
+<li><strong>Se o arquivo já existir</strong>:<ul>
+<li><em>Manter ambos</em>: o restaurado recebe "(2)" no nome.</li>
+<li><em>Substituir</em>.</li>
+<li><em>Ignorar</em>.</li>
+<li><em>Substituir somente se o do backup for mais recente</em>.</li>
+</ul>
+</li>
+<li><strong>Outros Arquivos</strong>: no caminho original (ex.: <code>C:\Material Escolar</code>) ou dentro de <code>Documentos\Arquivos restaurados</code>.</li>
+<li><strong>O que restaurar</strong>: desmarque pastas ou arquivos que não devem voltar.</li>
+<li>Clique em <strong>Iniciar restauração</strong>.</li>
+</ol>
+<p>Cada pasta volta para a pasta correspondente do Windows novo. A pasta "Documentos" do backup, por exemplo, vai para a pasta Documentos real do usuário, mesmo que ela esteja no OneDrive. Os favoritos do Chrome e do Edge são aplicados automaticamente quando o navegador do notebook novo ainda não tem favoritos. Caso contrário, use o arquivo <code>Favoritos para importar.html</code>. No fim, o servidor gera um <strong>relatório de restauração</strong> na pasta do backup.</p>
+<p>Pode restaurar vários notebooks ao mesmo tempo, e as restaurações respeitam a mesma fila e os mesmos limites.</p>
+<h3 id="senhas-dos-navegadores">Senhas dos navegadores</h3>
+<p>As senhas salvas nos navegadores são protegidas pelo Windows e <strong>não podem</strong> ser copiadas para outro computador. Antes do backup, use um destes caminhos:</p>
+<ul>
+<li><strong>Chrome/Edge</strong>: entre com a conta Google ou Microsoft e ative a sincronização. Ou exporte as senhas em <em>Configurações → Senhas → Exportar</em> e, no notebook novo, <em>Importar</em>. Apague o arquivo exportado depois.</li>
+<li><strong>Firefox</strong>: entre com a Conta Firefox e sincronize.</li>
+</ul>
+<p>O arquivo <code>LEIA-ME - Senhas e migração.txt</code> dentro de <code>Navegadores</code> repete essas instruções.</p>
+<hr />
+<h2 id="8-configuracoes">8. Configurações</h2>
+<table>
+<thead>
+<tr>
+<th>Aba</th>
+<th>Opções</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geral</td>
+<td>Nome do servidor, modo padrão, padrão do nome da pasta, backups simultâneos, tentativas por arquivo, espaço mínimo livre, retomada automática, verificação extra (reler e conferir o SHA-256).</td>
+</tr>
+<tr>
+<td>Arquivos</td>
+<td>Pasta Pública, navegadores, histórico, Cópia de Sombra (VSS), extensões da varredura complementar, extensões adicionais, pastas e arquivos ignorados.</td>
+</tr>
+<tr>
+<td>Rede</td>
+<td>IPs do servidor, portas TCP/UDP, limite de velocidade global e por notebook, configuração do firewall.</td>
+</tr>
+</tbody>
+</table>
+<p>As configurações e o histórico ficam em <code>%LOCALAPPDATA%\BackupEscola\servidor.db</code>. Os erros inesperados ficam em <code>%LOCALAPPDATA%\BackupEscola\erros.log</code>. O cliente grava erros em <code>%TEMP%\BackupEscola\cliente-erros.log</code>.</p>
+<hr />
+<h2 id="9-dicas-para-20-notebooks">9. Dicas para 20+ notebooks</h2>
+<ul>
+<li>Use <strong>rede cabeada</strong> e um switch gigabit. Em Wi-Fi, use de 2 a 4 backups simultâneos.</li>
+<li>Grave em um disco rápido, como um SSD ou um HD externo USB 3.</li>
+<li>Faça um <strong>Analisar</strong> em todos antes e compare o total com o espaço livre do destino.</li>
+<li>Faça o backup <strong>Completo</strong> com antecedência e um <strong>Incremental</strong> no dia da troca.</li>
+<li>Confira os notebooks com "Concluído com avisos" e use <strong>Repetir arquivos com erro</strong> depois de fechar os programas abertos.</li>
+<li>Guarde o HD com os backups até todos confirmarem que os arquivos estão no notebook novo.</li>
+</ul>
+<p>Problemas de rede: veja <a href="REDE_FIREWALL.md">REDE_FIREWALL.md</a>. Limitações conhecidas: veja <a href="LIMITACOES.md">LIMITACOES.md</a>.</p>
+</body></html>

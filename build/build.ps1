@@ -45,6 +45,7 @@ foreach ($app in @("Servidor", "Cliente")) {
 
 Copy-Item "docs/Manual.html" $dist -ErrorAction SilentlyContinue
 Copy-Item "docs/MANUAL.md" (Join-Path $dist "Manual.md") -ErrorAction SilentlyContinue
+Copy-Item "docs/REDE_FIREWALL.md", "docs/LIMITACOES.md" $dist -ErrorAction SilentlyContinue
 Copy-Item "build/servidor.txt.exemplo" $dist -ErrorAction SilentlyContinue
 
 Write-Host "`nPronto! Arquivos em: $dist" -ForegroundColor Green
