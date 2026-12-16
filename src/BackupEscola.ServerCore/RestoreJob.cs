@@ -30,6 +30,22 @@ public sealed class RestoreJob : JobBase
     }
 
     /// <summary>Lista os arquivos do backup (no disco do servidor) e grava o manifesto.</summary>
+    /// <summary>A regra mais específica (prefixo mais longo) vence entre seleção e exclusão.</summary>
+    internal static bool IsSelected(string rel, List<string> selected, List<string> excluded)
+    {
+        static int Longest(string rel, List<string> prefixes)
+        {
+            int best = -1;
+            foreach (var p in prefixes)
+                if ((rel.Equals(p, StringComparison.OrdinalIgnoreCase) || rel.StartsWith(p + "/", StringComparison.OrdinalIgnoreCase)) && p.Length > best)
+                    best = p.Length;
+            return best;
+        }
+        int sel = selected.Count == 0 ? 0 : Longest(rel, selected);
+        if (sel < 0) return false;
+        return Longest(rel, excluded) < sel;
+    }
+
     public void Prepare()
     {
         lock (Sync) SetStatus(JobStatus.Scanning);
@@ -40,6 +56,7 @@ public sealed class RestoreJob : JobBase
             {
                 Db.DeleteJobFiles(Id);
                 var prefixes = Request.SelectedPaths.Select(p => PathUtil.NormalizeLogical(p)).Where(p => p.Length > 0).ToList();
+                var excluded = Request.ExcludedPaths.Select(p => PathUtil.NormalizeLogical(p)).Where(p => p.Length > 0).ToList();
                 var batch = new List<ScanEntry>();
                 long id = 1;
                 foreach (var full in Directory.EnumerateFiles(Request.SourceFolder, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 }))
@@ -47,8 +64,7 @@ public sealed class RestoreJob : JobBase
                     string rel = Path.GetRelativePath(Request.SourceFolder, full).Replace(Path.DirectorySeparatorChar, '/');
                     if (!rel.Contains('/') ) continue; // relatórios e arquivos de controle na raiz do backup
                     if (rel.EndsWith(FileReceiver.PartialExtension, StringComparison.OrdinalIgnoreCase)) continue;
-                    if (prefixes.Count > 0 && !prefixes.Any(p => rel.Equals(p, StringComparison.OrdinalIgnoreCase) || rel.StartsWith(p + "/", StringComparison.OrdinalIgnoreCase)))
-                        continue;
+                    if (!IsSelected(rel, prefixes, excluded)) continue;
                     var fi = new FileInfo(full);
                     batch.Add(new ScanEntry { Id = id++, Path = full, Rel = rel, Size = fi.Length, MTime = fi.LastWriteTimeUtc.Ticks, CTime = fi.CreationTimeUtc.Ticks });
                     if (batch.Count >= 2000)

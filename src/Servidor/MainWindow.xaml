@@ -1,0 +1,251 @@
+<Window x:Class="BackupEscola.Servidor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Backup Escola — Servidor" Height="860" Width="1480" MinWidth="1100" MinHeight="640"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource PageBrush}"
+        FontFamily="Segoe UI" FontSize="13" Icon="backup.png">
+    <DockPanel>
+        <!-- Cabeçalho -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource NavyBrush}" Padding="18,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="backup.png" Width="36" Height="36" Margin="0,0,12,0"/>
+                    <StackPanel>
+                        <TextBlock Text="Backup Escola — Servidor" Foreground="White" FontSize="19" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="TxtServerInfo" Foreground="#BFDBFE" FontSize="12" Text="Iniciando..."/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                        <TextBlock Text="Destino dos backups" Foreground="#BFDBFE" FontSize="11" HorizontalAlignment="Right"/>
+                        <TextBlock x:Name="TxtDestination" Foreground="White" FontWeight="SemiBold" Text="(não definido)" HorizontalAlignment="Right" MaxWidth="420" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Button Style="{StaticResource HeaderButton}" Content="📁 Alterar destino" Click="ChangeDestination_Click"/>
+                    <Button Style="{StaticResource HeaderButton}" Content="⚙ Configurações" Click="Settings_Click"/>
+                    <Button Style="{StaticResource HeaderButton}" Content="❓ Ajuda" Click="Help_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Indicadores -->
+        <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="12,10,12,0">
+            <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+                <StackPanel><TextBlock x:Name="StatConnected" Style="{StaticResource StatValue}" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Computadores conectados"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+                <StackPanel><TextBlock x:Name="StatRunning" Style="{StaticResource StatValue}" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Backups em andamento"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+                <StackPanel><TextBlock x:Name="StatQueued" Style="{StaticResource StatValue}" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Backups na fila"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+                <StackPanel><TextBlock x:Name="StatCompleted" Style="{StaticResource StatValue}" Foreground="{StaticResource GreenBrush}" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Backups concluídos"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+                <StackPanel><TextBlock x:Name="StatIssues" Style="{StaticResource StatValue}" Foreground="#B45309" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Com pendências"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+                <StackPanel><TextBlock x:Name="StatFiles" Style="{StaticResource StatValue}" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Arquivos transferidos"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+                <StackPanel><TextBlock x:Name="StatVolume" Style="{StaticResource StatValue}" Text="0 B"/><TextBlock Style="{StaticResource StatLabel}" Text="Volume transferido"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+                <StackPanel><TextBlock x:Name="StatSpeed" Style="{StaticResource StatValue}" Text="—"/><TextBlock Style="{StaticResource StatLabel}" Text="Velocidade geral"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock x:Name="StatFree" Style="{StaticResource StatValue}" Text="—"/>
+                    <TextBlock x:Name="StatFreeLabel" Style="{StaticResource StatLabel}" Text="Espaço disponível"/>
+                    <ProgressBar x:Name="FreeBar" Height="4" Margin="0,4,0,0" Maximum="100" Foreground="{StaticResource AccentBrush}" Background="#E2E8F0" BorderThickness="0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Barra de comandos -->
+        <Border DockPanel.Dock="Top" Margin="12,10,12,4">
+            <WrapPanel>
+                <Button Style="{StaticResource GreenButton}" Content="▶ Iniciar backup de todos" Click="StartAll_Click" ToolTip="Inicia o backup em todos os computadores conectados, no modo padrão das configurações"/>
+                <Button Style="{StaticResource PrimaryButton}" Content="▶ Iniciar backup dos selecionados" Click="StartSelected_Click"/>
+                <Button Content="🔍 Analisar arquivos" Click="Analyze_Click" ToolTip="Faz a varredura e mostra a quantidade e o tamanho dos arquivos, sem copiar"/>
+                <Button Content="📂 Selecionar pastas" Click="SelectFolders_Click" ToolTip="Escolher usuários, pastas e discos deste computador"/>
+                <Button Content="⏸ Pausar" Click="Pause_Click"/>
+                <Button Content="⏵ Retomar" Click="Resume_Click"/>
+                <Button Style="{StaticResource DangerButton}" Content="✖ Cancelar" Click="Cancel_Click"/>
+                <Button Content="↻ Repetir arquivos com erro" Click="Retry_Click"/>
+                <Button x:Name="BtnPriority" Content="⇅ Alterar prioridade ▾" Click="Priority_Click">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Alta" Tag="1" Click="PriorityItem_Click"/>
+                            <MenuItem Header="Normal" Tag="0" Click="PriorityItem_Click"/>
+                            <MenuItem Header="Baixa" Tag="-1" Click="PriorityItem_Click"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <Button Content="✎ Editar identificação" Click="EditIdentity_Click"/>
+                <Button Content="📁 Abrir pasta do backup" Click="OpenFolder_Click"/>
+                <Button Content="📄 Visualizar relatório" Click="ViewReport_Click"/>
+                <Button Content="⤓ Iniciar restauração" Click="Restore_Click" ToolTip="Restaurar um backup no computador selecionado (notebook novo)"/>
+                <Button Content="📊 Relatório geral" Click="GeneralReport_Click"/>
+                <Button Content="⟳ Atualizar lista" Click="Refresh_Click"/>
+                <Button Content="🗑 Remover da lista" Click="Remove_Click" ToolTip="Remove computadores desconectados da lista (os backups são mantidos)"/>
+            </WrapPanel>
+        </Border>
+
+        <!-- Rodapé -->
+        <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12,5">
+            <TextBlock x:Name="TxtLastLog" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" Text="Pronto."/>
+        </Border>
+
+        <!-- Área principal -->
+        <Grid Margin="12,0,12,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="430" MinWidth="300"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid>
+                <DataGrid x:Name="Grid" ItemsSource="{Binding}" SelectionChanged="Grid_SelectionChanged" MouseDoubleClick="Grid_MouseDoubleClick"
+                          CanUserSortColumns="True" CanUserReorderColumns="True" CanUserResizeColumns="True">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="38" CanUserSort="False">
+                            <DataGridTemplateColumn.Header>
+                                <CheckBox x:Name="ChkAll" Click="CheckAll_Click" ToolTip="Selecionar todos" Margin="2,0,0,0"/>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Computador" Width="150" SortMemberPath="Computer">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="9" Height="9" Margin="0,0,7,0">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="#CBD5E1"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Connected}" Value="True">
+                                                            <Setter Property="Fill" Value="#16A34A"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding Computer}" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Responsável" Binding="{Binding Responsible}" Width="150"/>
+                        <DataGridTextColumn Header="Usuário" Binding="{Binding User}" Width="100"/>
+                        <DataGridTextColumn Header="IP" Binding="{Binding Ip}" Width="105"/>
+                        <DataGridTextColumn Header="Patrimônio" Binding="{Binding Patrimony}" Width="90"/>
+                        <DataGridTextColumn Header="Setor/Turma" Binding="{Binding Sector}" Width="95"/>
+                        <DataGridTextColumn Header="Tamanho" Binding="{Binding Size}" Width="80"/>
+                        <DataGridTemplateColumn Header="Progresso" Width="150" SortMemberPath="Percent">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid Height="18" VerticalAlignment="Center">
+                                        <ProgressBar Value="{Binding Percent, Mode=OneWay}" IsIndeterminate="{Binding Indeterminate, Mode=OneWay}" Maximum="100"
+                                                     Foreground="#3B82F6" Background="#E5E7EB" BorderThickness="0"/>
+                                        <TextBlock Text="{Binding PercentText}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Velocidade" Binding="{Binding Speed}" Width="90"/>
+                        <DataGridTextColumn Header="Restante" Binding="{Binding Eta}" Width="80"/>
+                        <DataGridTemplateColumn Header="Status" Width="*" MinWidth="150" SortMemberPath="Status">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding StatusBack}" CornerRadius="10" Padding="9,2" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding Status}" Foreground="{Binding StatusFore}" FontWeight="SemiBold" FontSize="12"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Prioridade" Binding="{Binding Priority}" Width="75"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="TxtEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Foreground="{StaticResource MutedBrush}" FontSize="14"
+                           IsHitTestVisible="False" TextWrapping="Wrap" MaxWidth="560"
+                           Text="Nenhum computador conectado ainda.&#10;&#10;Execute o Cliente.exe nos notebooks (pode ser pelo pendrive). Eles aparecerão aqui automaticamente."/>
+            </Grid>
+
+            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent"/>
+
+            <!-- Detalhes -->
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+                <TabControl BorderThickness="0" Padding="10">
+                    <TabItem Header="Detalhes">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="DetailsPanel">
+                                <TextBlock x:Name="DTitle" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" Text="Selecione um computador" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="DSubtitle" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Operação"/>
+                                <Grid x:Name="DOpGrid">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                </Grid>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Arquivo em transferência"/>
+                                <TextBlock x:Name="DCurrentFile" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11.5" Foreground="#334155" Text="—"/>
+
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Equipamento"/>
+                                <Grid x:Name="DInfoGrid">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                </Grid>
+
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Usuários encontrados"/>
+                                <TextBlock x:Name="DUsers" TextWrapping="Wrap" Text="—"/>
+
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Discos"/>
+                                <TextBlock x:Name="DDisks" TextWrapping="Wrap" Text="—"/>
+
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Pastas selecionadas"/>
+                                <TextBlock x:Name="DSelected" TextWrapping="Wrap" Text="—"/>
+
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Arquivos por tipo"/>
+                                <TextBlock x:Name="DCategories" TextWrapping="Wrap" Text="—"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem x:Name="TabErrors" Header="Arquivos com erro">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Text="Use &quot;Repetir arquivos com erro&quot; depois de resolver a causa (ex.: fechar o programa que usa o arquivo)."/>
+                            <ListView x:Name="ErrorsList" BorderThickness="0">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Arquivo" Width="210" DisplayMemberBinding="{Binding Path}"/>
+                                        <GridViewColumn Header="Tipo" Width="110" DisplayMemberBinding="{Binding Status}"/>
+                                        <GridViewColumn Header="Erro" Width="260" DisplayMemberBinding="{Binding Error}"/>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="Histórico">
+                        <ListBox x:Name="HistoryList" BorderThickness="0" FontSize="12"/>
+                    </TabItem>
+                    <TabItem Header="Registro geral">
+                        <ListBox x:Name="GlobalLogList" BorderThickness="0" FontSize="12"/>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -187,6 +187,8 @@ public sealed class RestoreRequest
     public long? SourceJobId { get; set; }
     /// <summary>Prefixos lógicos selecionados (ex.: "Maria/Documentos"). Vazio = tudo.</summary>
     public List<string> SelectedPaths { get; set; } = new();
+    /// <summary>Caminhos relativos (com '/') excluídos da restauração, dentro dos selecionados.</summary>
+    public List<string> ExcludedPaths { get; set; } = new();
     public RestoreOptions Options { get; set; } = new();
 }
 

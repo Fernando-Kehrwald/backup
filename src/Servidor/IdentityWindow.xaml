@@ -1,0 +1,42 @@
+<Window x:Class="BackupEscola.Servidor.IdentityWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" Title="Editar identificação" Width="560" SizeToContent="Height" ResizeMode="NoResize">
+    <StackPanel Margin="18">
+        <TextBlock x:Name="TxtTitle" Style="{StaticResource SectionTitle}" FontSize="16" Margin="0,0,0,2"/>
+        <TextBlock x:Name="TxtSubtitle" Style="{StaticResource Hint}"/>
+        <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="170"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Responsável"/>
+            <TextBox x:Name="TxtResponsible" Grid.Column="1" TextChanged="Field_Changed"/>
+            <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="Número de patrimônio"/>
+            <TextBox x:Name="TxtPatrimony" Grid.Row="1" Grid.Column="1" TextChanged="Field_Changed"/>
+            <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="Setor / turma"/>
+            <TextBox x:Name="TxtSector" Grid.Row="2" Grid.Column="1" TextChanged="Field_Changed"/>
+            <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="Observações" VerticalAlignment="Top"/>
+            <TextBox x:Name="TxtNotes" Grid.Row="3" Grid.Column="1" Height="64" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+            <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="Nome da pasta (opcional)"/>
+            <TextBox x:Name="TxtFolder" Grid.Row="4" Grid.Column="1" TextChanged="Field_Changed"/>
+            <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource Hint}" Text="Deixe em branco para usar o padrão definido nas configurações."/>
+            <TextBlock Grid.Row="6" Style="{StaticResource FieldLabel}" Text="Limite de velocidade"/>
+            <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal">
+                <TextBox x:Name="TxtSpeed" Width="80"/>
+                <TextBlock Style="{StaticResource FieldLabel}" Margin="8,0,0,0" Text="MB/s (0 = padrão das configurações)"/>
+            </StackPanel>
+            <TextBlock Grid.Row="7" Style="{StaticResource FieldLabel}" Text="Pasta do backup"/>
+            <TextBlock x:Name="TxtPreview" Grid.Row="7" Grid.Column="1" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource NavyBrush}"/>
+        </Grid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Cancelar" IsCancel="True" MinWidth="90"/>
+            <Button Content="Salvar" Style="{StaticResource PrimaryButton}" IsDefault="True" MinWidth="90" Click="Save_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

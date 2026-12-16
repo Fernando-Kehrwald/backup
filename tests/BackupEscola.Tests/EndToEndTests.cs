@@ -425,6 +425,36 @@ public class EndToEndTests
     }
 
     [Fact]
+    public async Task TreeSelection_UncheckedKnownFolderAndPublicAreSkipped()
+    {
+        await using var server = new TestServer();
+        var env = CreateOldLaptop("M10", "NOTEBOOK10");
+        await using var client = new TestClient(env, server.Address);
+        await server.WaitForMachine("M10");
+        var maria = env.Users.First(u => u.Name == "Maria");
+
+        // Como a tela "Selecionar pastas" monta o plano: usuário marcado, Área de Trabalho desmarcada na árvore.
+        server.Manager.SetCustomPlan("M10", new BackupPlan
+        {
+            Mode = BackupMode.Personalizado,
+            Users = ["Maria"],
+            IncludePublic = false,
+            WholeProfile = true,
+            ExcludedPaths = [maria.KnownFolders[KnownFolder.Desktop]],
+            ComplementaryScan = false,
+            Browsers = false,
+        });
+        server.Manager.StartBackup(["M10"], new BackupOptions { Mode = BackupMode.Completo }, false);
+        var job = await server.WaitForJobEnd("M10");
+        Assert.Equal(JobStatus.Completed, job.Status);
+        string dest = job.Row.DestFolder!;
+        Assert.False(Directory.Exists(Path.Combine(dest, "Maria", "Área de Trabalho")), "pasta conhecida desmarcada na árvore");
+        Assert.True(File.Exists(Path.Combine(dest, "Maria", "Documentos", "notas.xlsx")));
+        Assert.True(File.Exists(Path.Combine(dest, "Maria", "Projetos Escolares", "feira.pptx")));
+        Assert.False(Directory.Exists(Path.Combine(dest, "Outros Arquivos")));
+    }
+
+    [Fact]
     public async Task LockedOrMissingFiles_AreReportedWithoutStoppingBackup()
     {
         await using var server = new TestServer();

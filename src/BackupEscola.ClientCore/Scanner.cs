@@ -197,6 +197,7 @@ public sealed class Scanner
 
     private async Task WalkAsync(Root root)
     {
+        if (_excludedPaths.Contains(PathUtil.NormalizeDir(root.Path))) return;
         var stack = new Stack<(string Dir, string Logical, int Depth)>();
         stack.Push((root.Path, root.Logical, 0));
         while (stack.Count > 0)

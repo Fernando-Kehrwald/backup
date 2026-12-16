@@ -112,3 +112,27 @@ public class UnitTests
         Assert.Equal(Path.Combine(u.KnownFolders[KnownFolder.Documents], "Arquivos restaurados", "Disco D", "Aulas", "a.pdf"), rs.MapTarget("Outros Arquivos/Disco D/Aulas/a.pdf"));
     }
 }
+
+public class RestoreSelectionTests
+{
+    [Theory]
+    [InlineData("Maria/Documentos/a.txt", true)]
+    [InlineData("Maria/Documentos/Lixo/b.txt", false)]
+    [InlineData("Maria/Documentos/Lixo/Importante/c.txt", true)]
+    [InlineData("Professor/x.txt", false)]
+    [InlineData("Maria/Imagens/foto.jpg", false)]
+    public void MostSpecificRuleWins(string rel, bool expected)
+    {
+        var selected = new List<string> { "Maria/Documentos", "Maria/Documentos/Lixo/Importante" };
+        var excluded = new List<string> { "Maria/Documentos/Lixo" };
+        Assert.Equal(expected, BackupEscola.ServerCore.RestoreJob.IsSelected(rel, selected, excluded));
+    }
+
+    [Fact]
+    public void EmptySelectionMeansEverythingExceptExcluded()
+    {
+        var excluded = new List<string> { "Outros Arquivos" };
+        Assert.True(BackupEscola.ServerCore.RestoreJob.IsSelected("Maria/a.txt", new(), excluded));
+        Assert.False(BackupEscola.ServerCore.RestoreJob.IsSelected("Outros Arquivos/Disco C/a.txt", new(), excluded));
+    }
+}

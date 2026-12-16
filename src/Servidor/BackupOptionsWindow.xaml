@@ -1,0 +1,62 @@
+<Window x:Class="BackupEscola.Servidor.BackupOptionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}" Title="Iniciar backup" Width="640" SizeToContent="Height" ResizeMode="NoResize">
+    <StackPanel Margin="18">
+        <TextBlock x:Name="TxtTitle" Style="{StaticResource SectionTitle}" FontSize="16" Margin="0,0,0,8"/>
+
+        <TextBlock Style="{StaticResource SectionTitle}" Text="Modo de backup"/>
+        <RadioButton x:Name="RbRapido" GroupName="mode" Checked="Mode_Changed">
+            <TextBlock TextWrapping="Wrap"><Bold>Rápido</Bold> — Área de Trabalho, Documentos, Downloads, Imagens, Vídeos, Músicas, Favoritos, OneDrive e navegadores.</TextBlock>
+        </RadioButton>
+        <RadioButton x:Name="RbCompleto" GroupName="mode" Checked="Mode_Changed">
+            <TextBlock TextWrapping="Wrap"><Bold>Completo</Bold> — perfis inteiros de todos os usuários + varredura complementar dos discos (arquivos pessoais fora dos perfis).</TextBlock>
+        </RadioButton>
+        <RadioButton x:Name="RbPersonalizado" GroupName="mode" Checked="Mode_Changed">
+            <TextBlock TextWrapping="Wrap"><Bold>Personalizado</Bold> — escolha as pastas, usuários e opções abaixo.</TextBlock>
+        </RadioButton>
+        <RadioButton x:Name="RbIncremental" GroupName="mode" Checked="Mode_Changed">
+            <TextBlock TextWrapping="Wrap"><Bold>Incremental</Bold> — copia só arquivos novos ou alterados desde o último backup do computador (na mesma pasta).</TextBlock>
+        </RadioButton>
+
+        <Border x:Name="PanelCustom" Style="{StaticResource Card}" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Pastas pessoais" FontWeight="SemiBold"/>
+                    <CheckBox x:Name="KfDesktop" Content="Área de Trabalho" IsChecked="True"/>
+                    <CheckBox x:Name="KfDocuments" Content="Documentos" IsChecked="True"/>
+                    <CheckBox x:Name="KfDownloads" Content="Downloads" IsChecked="True"/>
+                    <CheckBox x:Name="KfPictures" Content="Imagens" IsChecked="True"/>
+                    <CheckBox x:Name="KfVideos" Content="Vídeos" IsChecked="True"/>
+                    <CheckBox x:Name="KfMusic" Content="Músicas" IsChecked="True"/>
+                    <CheckBox x:Name="KfFavorites" Content="Favoritos" IsChecked="True"/>
+                    <CheckBox x:Name="KfOneDrive" Content="OneDrive" IsChecked="True"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Abrangência" FontWeight="SemiBold"/>
+                    <CheckBox x:Name="ChkWholeProfile" Content="Perfil inteiro (outras pastas do usuário)" IsChecked="True"/>
+                    <CheckBox x:Name="ChkComplementary" Content="Varredura complementar dos discos" IsChecked="True"/>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Extensões adicionais (separe por vírgula)"/>
+                    <TextBox x:Name="TxtExtensions" ToolTip="Ex.: sb3, ggb, notebook"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Para escolher pastas específicas de um computador, use &quot;Selecionar pastas&quot;."/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBlock Style="{StaticResource SectionTitle}" Text="Opções"/>
+        <CheckBox x:Name="ChkPublic" Content="Incluir a pasta Pública (arquivos compartilhados entre usuários)" IsChecked="True"/>
+        <CheckBox x:Name="ChkBrowsers" Content="Copiar dados dos navegadores (favoritos, configurações, lista de extensões)" IsChecked="True"/>
+        <CheckBox x:Name="ChkHistory" Content="Incluir histórico de navegação" Margin="22,3,0,3"/>
+        <CheckBox x:Name="ChkIndividual" Content="Usar a configuração individual dos computadores que tiverem uma (Selecionar pastas)" IsChecked="True"/>
+        <TextBlock x:Name="TxtFootnote" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Cancelar" IsCancel="True" MinWidth="90"/>
+            <Button x:Name="BtnOk" Style="{StaticResource GreenButton}" IsDefault="True" MinWidth="120" Click="Ok_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
