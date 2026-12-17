@@ -152,7 +152,7 @@ public partial class MainWindow : Window
         StatVolume.Text = Fmt.Bytes(stats.BytesTransferred);
         StatSpeed.Text = Fmt.Speed(stats.Speed);
         StatFree.Text = stats.FreeSpace >= 0 ? Fmt.Bytes(stats.FreeSpace) : "—";
-        StatFreeLabel.Text = stats.TotalSpace > 0 ? $"Espaço disponível (de {Fmt.Bytes(stats.TotalSpace)})" : "Espaço disponível";
+        StatFreeLabel.Text = stats.TotalSpace > 0 ? $"Livre (de {Fmt.Bytes(stats.TotalSpace)})" : "Espaço livre";
         FreeBar.Value = stats.TotalSpace > 0 ? 100.0 * (stats.TotalSpace - stats.FreeSpace) / stats.TotalSpace : 0;
         StatFree.Foreground = stats.FreeSpace >= 0 && stats.FreeSpace < (long)(M.Settings.MinFreeSpaceGB + 5) * 1024 * 1024 * 1024
             ? (System.Windows.Media.Brush)FindResource("RedBrush") : (System.Windows.Media.Brush)FindResource("NavyBrush");
@@ -484,6 +484,16 @@ public partial class MainWindow : Window
         menu.PlacementTarget = (UIElement)sender;
         menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
         menu.IsOpen = true;
+    }
+
+    /// <summary>Esconde colunas secundárias quando a tabela fica estreita (telas pequenas).</summary>
+    private void Grid_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        double w = Grid.ActualWidth;
+        ColPatrimony.Visibility = w < 800 ? Visibility.Collapsed : Visibility.Visible;
+        ColSize.Visibility = w < 680 ? Visibility.Collapsed : Visibility.Visible;
+        ColProgress.Width = new DataGridLength(w < 600 ? 140 : 190);
+        ColStatus.Width = new DataGridLength(w < 600 ? 135 : 165);
     }
 
     private void RowCheck_Click(object sender, RoutedEventArgs e) => UpdateCommands();

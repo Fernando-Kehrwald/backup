@@ -396,9 +396,15 @@ public sealed class JobManager : IAsyncDisposable
             var cur = m.CurrentJob;
             if (cur != null && !StatusText.IsTerminal(cur.Status))
             {
-                if (cur is BackupJob bj && cur.Status == JobStatus.Analyzed && !scanOnly && options.Mode != BackupMode.Incremental)
+                bool sameMode = cur.Row.Mode == BuildPlan(m, options).Mode;
+                if (cur is BackupJob bj && cur.Status == JobStatus.Analyzed && !scanOnly && options.Mode != BackupMode.Incremental && sameMode)
                 {
                     bj.PromoteFromAnalysis();
+                    continue;
+                }
+                if (cur is BackupJob sj && cur.Status == JobStatus.Scanning && cur.Row.ScanOnly && !scanOnly && sameMode && sj.ContinueAfterAnalysis())
+                {
+                    messages.Add($"{m.ComputerName}: a análise ainda está em andamento — o backup começará automaticamente quando ela terminar.");
                     continue;
                 }
                 if (cur.Status is JobStatus.Paused or JobStatus.Interrupted or JobStatus.WaitingSpace && !scanOnly)
@@ -407,9 +413,14 @@ public sealed class JobManager : IAsyncDisposable
                     messages.Add($"{m.ComputerName}: havia uma operação incompleta — retomada do ponto em que parou (cancele-a para começar outra).");
                     continue;
                 }
-                if (cur.Status != JobStatus.Analyzed && cur.Status != JobStatus.Failed)
+                if (cur.Status == JobStatus.Analyzed)
                 {
-                    messages.Add($"{m.ComputerName}: já existe uma operação em andamento ({cur.StatusLabel}).");
+                    // análise feita com outro modo (ou nova análise): descarta e faz uma nova varredura
+                    cur.Cancel();
+                }
+                else if (cur.Status != JobStatus.Failed)
+                {
+                    messages.Add($"{m.ComputerName}: já existe uma operação em andamento ({cur.StatusLabel}). Aguarde terminar ou clique em Cancelar.");
                     continue;
                 }
             }

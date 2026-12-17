@@ -102,7 +102,7 @@
 
         <!-- ===================================================== Barra de comandos -->
         <DockPanel DockPanel.Dock="Top" Margin="14,12,14,6" LastChildFill="False">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
                 <Button Click="GeneralReport_Click" ToolTip="Gera o relatório de todos os computadores">
                     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE9F9;"/><TextBlock Text="Relatório geral"/></StackPanel>
                 </Button>
@@ -155,7 +155,7 @@
             <!-- Tabela de computadores -->
             <Border Style="{StaticResource Card}" Padding="0">
                 <Grid>
-                    <DataGrid x:Name="Grid" ItemsSource="{Binding}" SelectionChanged="Grid_SelectionChanged" MouseDoubleClick="Grid_MouseDoubleClick"
+                    <DataGrid x:Name="Grid" ItemsSource="{Binding}" SelectionChanged="Grid_SelectionChanged" SizeChanged="Grid_SizeChanged" MouseDoubleClick="Grid_MouseDoubleClick"
                               CanUserSortColumns="True" CanUserReorderColumns="False" CanUserResizeColumns="True" HorizontalScrollBarVisibility="Disabled">
                         <DataGrid.RowStyle>
                             <Style TargetType="DataGridRow">
@@ -219,7 +219,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="PATRIMÔNIO / SETOR" Width="150" SortMemberPath="Patrimony">
+                            <DataGridTemplateColumn x:Name="ColPatrimony" Header="PATRIMÔNIO / SETOR" Width="150" SortMemberPath="Patrimony">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
@@ -230,13 +230,13 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTextColumn Header="TAMANHO" Binding="{Binding Size}" Width="85">
+                            <DataGridTextColumn x:Name="ColSize" Header="TAMANHO" Binding="{Binding Size}" Width="90">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTemplateColumn Header="PROGRESSO" Width="190" SortMemberPath="Percent">
+                            <DataGridTemplateColumn x:Name="ColProgress" Header="PROGRESSO" Width="190" SortMemberPath="Percent">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
@@ -254,10 +254,10 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="SITUAÇÃO" Width="165" SortMemberPath="Status">
+                            <DataGridTemplateColumn x:Name="ColStatus" Header="SITUAÇÃO" Width="165" SortMemberPath="Status">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource Badge}" Background="{Binding StatusBack}">
+                                        <Border Style="{StaticResource Badge}" Background="{Binding StatusBack}" BorderBrush="{Binding StatusFore}" BorderThickness="1">
                                             <TextBlock Text="{Binding Status}" Foreground="{Binding StatusFore}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis"/>
                                         </Border>
                                     </DataTemplate>
@@ -380,7 +380,7 @@
                             <TabItem Header="Histórico">
                                 <ListBox x:Name="HistoryList" BorderThickness="0" FontSize="12"/>
                             </TabItem>
-                            <TabItem Header="Registro geral">
+                            <TabItem Header="Registro" ToolTip="Registro geral do servidor">
                                 <ListBox x:Name="GlobalLogList" BorderThickness="0" FontSize="12"/>
                             </TabItem>
                         </TabControl>

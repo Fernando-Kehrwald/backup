@@ -82,6 +82,19 @@ public sealed class BackupJob : JobBase
         Log("Backup colocado na fila (usando a análise já realizada).");
     }
 
+    /// <summary>Backup pedido enquanto a análise ainda roda: ao terminar a varredura, segue direto para a cópia.</summary>
+    public bool ContinueAfterAnalysis()
+    {
+        lock (Sync)
+        {
+            if (Status != JobStatus.Scanning || !Row.ScanOnly) return false;
+            Row.ScanOnly = false;
+            SaveRow();
+        }
+        Log("O backup começará automaticamente quando a análise terminar.");
+        return true;
+    }
+
     private void OnScanBatch(ScanBatchMsg m)
     {
         lock (Sync)

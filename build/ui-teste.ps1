@@ -149,7 +149,14 @@ function Dump($el, [string]$name) {
 
 # Fecha caixas de mensagem inesperadas e registra o texto.
 function Close-MessageBoxes([string]$answer = 'OK') {
-    foreach ($w in TopWindows) {
+    $cands = @(TopWindows)
+    foreach ($t in @($cands)) {
+        try {
+            $cands += @($t.FindAll([System.Windows.Automation.TreeScope]::Children,
+                (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty, '#32770'))))
+        } catch { }
+    }
+    foreach ($w in $cands) {
         try {
             if ($w.Current.ClassName -ne '#32770') { continue }
             $txt = (All $w | Where-Object { $_.Current.ControlType -eq $CT::Text } | ForEach-Object { $_.Current.Name }) -join ' | '
@@ -259,10 +266,19 @@ Close-MessageBoxes
 if (Click $main 'Analisar') {
     $dlg = Wait-Window 'Analisar*' 10
     if ($dlg) {
+        $rb = Find $dlg 'RbRapido' $CT::RadioButton
+        SelectItem $rb | Out-Null
         Shot $dlg "dialogo-analisar"
         Click $dlg 'Analisar' | Out-Null
-        Start-Sleep 12
-        Close-MessageBoxes
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        $ok = $null
+        while ($sw.Elapsed.TotalSeconds -lt 180) {
+            Close-MessageBoxes
+            $ok = Find $main 'Analisado' $CT::Text 1
+            if ($ok) { break }
+            Start-Sleep 3
+        }
+        if (-not $ok) { Problem "análise não terminou em 3 minutos" } else { Log ("análise concluída em {0:N0} s" -f $sw.Elapsed.TotalSeconds) }
         Shot $main "servidor-apos-analise"
         Dump $main "servidor-apos-analise"
     } else { Problem "diálogo de análise não abriu" }
@@ -283,7 +299,8 @@ if (Click $main 'Backup do*') {
         $sw = [Diagnostics.Stopwatch]::StartNew()
         while ($sw.Elapsed.TotalSeconds -lt 240) {
             Close-MessageBoxes
-            $done = Find $main 'Conclu*' $CT::Text 1
+            $done = Find $main 'Conclu?do' $CT::Text 1
+            if (-not $done) { $done = Find $main 'Conclu?do com*' $CT::Text 1 }
             if ($done) { break }
             Start-Sleep 3
         }
@@ -319,13 +336,13 @@ if (Click $main 'Restaurar aqui') {
         Start-Sleep 5
         while ($sw.Elapsed.TotalSeconds -lt 180) {
             Close-MessageBoxes
-            $done = Find $main 'Conclu*' $CT::Text 1
-            $rest = Find $main 'Restaura*' $CT::Text 1
-            if ($done -and -not (Find $main 'Restaurando*' $CT::Text 1)) { break }
+            $done = Find $main 'Restaura??o: Conclu?do*' $CT::Text 1
+            if ($done) { break }
             Start-Sleep 3
         }
         Shot $main "servidor-restauracao"
         Dump $main "servidor-restauracao"
+        if (-not $done) { Problem "restauração não concluiu em 3 minutos" }
         Shot $cw "cliente-restauracao"
     } else { Problem "diálogo de restauração não abriu" }
 }
