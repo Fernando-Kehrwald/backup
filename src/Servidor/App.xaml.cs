@@ -41,6 +41,7 @@ public partial class App : Application
             Directory.CreateDirectory(DataDir);
             Database = new Database(Path.Combine(DataDir, "servidor.db"));
             Manager = new JobManager(Database);
+            ApplyArguments(e.Args);
             Manager.StartListening();
         }
         catch (Exception ex)
@@ -57,6 +58,21 @@ public partial class App : Application
         var w = new MainWindow();
         MainWindow = w;
         w.Show();
+    }
+
+    /// <summary>Argumentos opcionais: --destino "E:\BACKUPS" define a pasta de destino.</summary>
+    private static void ApplyArguments(string[] args)
+    {
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (!args[i].Equals("--destino", StringComparison.OrdinalIgnoreCase) && !args[i].Equals("/destino", StringComparison.OrdinalIgnoreCase)) continue;
+            string folder = args[i + 1].Trim().Trim('"');
+            if (folder.Length == 0) continue;
+            Directory.CreateDirectory(folder);
+            var s = Manager.Settings;
+            s.DestinationRoot = folder;
+            Manager.SaveSettings(s);
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
