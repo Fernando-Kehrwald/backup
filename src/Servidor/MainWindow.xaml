@@ -87,10 +87,10 @@
             <Border><StackPanel><TextBlock x:Name="StatRunning" Style="{StaticResource StatValue}" Foreground="#1D4ED8" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Em andamento"/></StackPanel></Border>
             <Border><StackPanel><TextBlock x:Name="StatQueued" Style="{StaticResource StatValue}" Foreground="#6D28D9" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Na fila"/></StackPanel></Border>
             <Border><StackPanel><TextBlock x:Name="StatCompleted" Style="{StaticResource StatValue}" Foreground="{StaticResource GreenBrush}" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Concluídos"/></StackPanel></Border>
-            <Border><StackPanel><TextBlock x:Name="StatIssues" Style="{StaticResource StatValue}" Foreground="#B45309" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Com pendências"/></StackPanel></Border>
-            <Border><StackPanel><TextBlock x:Name="StatFiles" Style="{StaticResource StatValue}" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Arquivos copiados"/></StackPanel></Border>
-            <Border><StackPanel><TextBlock x:Name="StatVolume" Style="{StaticResource StatValue}" Text="0 B"/><TextBlock Style="{StaticResource StatLabel}" Text="Volume copiado"/></StackPanel></Border>
-            <Border><StackPanel><TextBlock x:Name="StatSpeed" Style="{StaticResource StatValue}" Text="—"/><TextBlock Style="{StaticResource StatLabel}" Text="Velocidade total"/></StackPanel></Border>
+            <Border><StackPanel><TextBlock x:Name="StatIssues" Style="{StaticResource StatValue}" Foreground="#B45309" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Pendências" ToolTip="Concluídos com arquivos que não puderam ser copiados"/></StackPanel></Border>
+            <Border><StackPanel><TextBlock x:Name="StatFiles" Style="{StaticResource StatValue}" Text="0"/><TextBlock Style="{StaticResource StatLabel}" Text="Arquivos" ToolTip="Arquivos copiados"/></StackPanel></Border>
+            <Border><StackPanel><TextBlock x:Name="StatVolume" Style="{StaticResource StatValue}" Text="0 B"/><TextBlock Style="{StaticResource StatLabel}" Text="Copiado" ToolTip="Volume copiado"/></StackPanel></Border>
+            <Border><StackPanel><TextBlock x:Name="StatSpeed" Style="{StaticResource StatValue}" Text="—"/><TextBlock Style="{StaticResource StatLabel}" Text="Velocidade" ToolTip="Velocidade total"/></StackPanel></Border>
             <Border Margin="0">
                 <StackPanel>
                     <TextBlock x:Name="StatFree" Style="{StaticResource StatValue}" Text="—"/>
@@ -101,20 +101,26 @@
         </UniformGrid>
 
         <!-- ===================================================== Barra de comandos -->
-        <DockPanel DockPanel.Dock="Top" Margin="14,12,14,6" LastChildFill="False">
+        <DockPanel x:Name="CommandBar" DockPanel.Dock="Top" Margin="14,12,14,6" LastChildFill="False">
+            <DockPanel.Resources>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="10,6"/></Style>
+                <Style TargetType="Button" x:Key="CmdGreen" BasedOn="{StaticResource GreenButton}"><Setter Property="Padding" Value="10,6"/></Style>
+                <Style TargetType="Button" x:Key="CmdPrimary" BasedOn="{StaticResource PrimaryButton}"><Setter Property="Padding" Value="10,6"/></Style>
+                <Style TargetType="Button" x:Key="CmdDanger" BasedOn="{StaticResource DangerButton}"><Setter Property="Padding" Value="10,6"/></Style>
+            </DockPanel.Resources>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
                 <Button Click="GeneralReport_Click" ToolTip="Gera o relatório de todos os computadores">
-                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE9F9;"/><TextBlock Text="Relatório geral"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE9F9;"/><TextBlock x:Name="TxtGeneralReport" Text="Relatório geral"/></StackPanel>
                 </Button>
                 <Button Click="Refresh_Click" Margin="0,0,0,6" ToolTip="Pede de novo as informações dos computadores conectados">
                     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE72C;" Margin="0"/></StackPanel>
                 </Button>
             </StackPanel>
             <WrapPanel DockPanel.Dock="Left">
-                <Button x:Name="BtnStartAll" Style="{StaticResource GreenButton}" Click="StartAll_Click" ToolTip="Inicia o backup em todos os computadores conectados, no modo padrão das configurações">
+                <Button x:Name="BtnStartAll" Style="{StaticResource CmdGreen}" Click="StartAll_Click" ToolTip="Inicia o backup em todos os computadores conectados, no modo padrão das configurações">
                     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE768;"/><TextBlock Text="Backup de todos"/></StackPanel>
                 </Button>
-                <Button x:Name="BtnStartSel" Style="{StaticResource PrimaryButton}" Click="StartSelected_Click" ToolTip="Escolher o modo e iniciar o backup dos computadores marcados">
+                <Button x:Name="BtnStartSel" Style="{StaticResource CmdPrimary}" Click="StartSelected_Click" ToolTip="Escolher o modo e iniciar o backup dos computadores marcados">
                     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE768;"/><TextBlock x:Name="TxtStartSel" Text="Backup dos selecionados"/></StackPanel>
                 </Button>
                 <Button x:Name="BtnAnalyze" Click="Analyze_Click" ToolTip="Conta os arquivos e o tamanho, sem copiar">
@@ -127,7 +133,7 @@
                 <Button x:Name="BtnResume" Click="Resume_Click">
                     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE768;"/><TextBlock Text="Retomar"/></StackPanel>
                 </Button>
-                <Button x:Name="BtnCancel" Style="{StaticResource DangerButton}" Click="Cancel_Click">
+                <Button x:Name="BtnCancel" Style="{StaticResource CmdDanger}" Click="Cancel_Click">
                     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE711;"/><TextBlock Text="Cancelar"/></StackPanel>
                 </Button>
                 <Button x:Name="BtnRetry" Click="Retry_Click" ToolTip="Tenta de novo somente os arquivos que falharam">

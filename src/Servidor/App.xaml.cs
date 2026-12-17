@@ -17,9 +17,37 @@ public partial class App : Application
     [DllImport("kernel32.dll")]
     private static extern uint SetThreadExecutionState(uint esFlags);
 
+    /// <summary>Garante que nenhuma janela fique maior que a tela (notebooks com 1366x768 ou menos).</summary>
+    private static void FitToScreen(Window w)
+    {
+        if (w.WindowState != WindowState.Normal) return;
+        var area = SystemParameters.WorkArea;
+        bool changed = false;
+        if (w.ActualWidth > area.Width)
+        {
+            w.MinWidth = Math.Min(w.MinWidth, area.Width);
+            w.Width = area.Width;
+            changed = true;
+        }
+        if (w.ActualHeight > area.Height)
+        {
+            w.MinHeight = Math.Min(w.MinHeight, area.Height);
+            w.Height = area.Height;
+            changed = true;
+        }
+        if (changed || w.Left < area.Left || w.Top < area.Top || w.Left + w.ActualWidth > area.Right || w.Top + w.ActualHeight > area.Bottom)
+        {
+            double width = Math.Min(w.ActualWidth, area.Width), height = Math.Min(w.ActualHeight, area.Height);
+            if (changed) { width = w.Width; height = double.IsNaN(w.Height) ? height : Math.Min(w.Height, area.Height); }
+            w.Left = Math.Max(area.Left, Math.Min(w.Left, area.Right - width));
+            w.Top = Math.Max(area.Top, Math.Min(w.Top, area.Bottom - height));
+        }
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((o, _) => FitToScreen((Window)o)));
         _mutex = new Mutex(true, @"Global\BackupEscola.Servidor", out bool first);
         if (!first)
         {

@@ -149,26 +149,36 @@ function Dump($el, [string]$name) {
 
 # Fecha caixas de mensagem inesperadas e registra o texto.
 function Close-MessageBoxes([string]$answer = 'OK') {
-    $cands = @(TopWindows)
-    foreach ($t in @($cands)) {
+    # caixas de mensagem podem ser janelas de topo ou filhas (no UIA) da janela dona
+    $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty, '#32770')
+    $cands = @()
+    foreach ($t in @(TopWindows)) {
         try {
-            $cands += @($t.FindAll([System.Windows.Automation.TreeScope]::Children,
-                (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty, '#32770'))))
+            if ($t.Current.ClassName -eq '#32770') { $cands += $t }
+            elseif ($t.Current.ProcessId -eq $srv.Id -or ($cli -and $t.Current.ProcessId -eq $cli.Id)) { $cands += @($t.FindAll($TS::Descendants, $cond)) }
         } catch { }
     }
     foreach ($w in $cands) {
         try {
-            if ($w.Current.ClassName -ne '#32770') { continue }
-            $txt = (All $w | Where-Object { $_.Current.ControlType -eq $CT::Text } | ForEach-Object { $_.Current.Name }) -join ' | '
+            $txt = (All $w | Where-Object { $_.Current.ControlType -eq $CT::Text -or $_.Current.ControlType -eq $CT::Pane } | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) -join ' | '
             Log "caixa de mensagem: [$($w.Current.Name)] $txt"
             Shot $w "mensagem"
             $btn = $null
             foreach ($b in @($answer, 'Sim', 'Yes', 'OK')) {
-                $btn = Find $w $b $CT::Button 1
+                $btn = Find $w $b $null 1
                 if ($btn) { break }
             }
-            if ($btn) { $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
-        } catch { }
+            if (-not $btn) { continue }
+            $p = $null
+            if ($btn.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke() }
+            else {
+                # botões de MessageBox às vezes aparecem sem InvokePattern: foca e pressiona espaço
+                $btn.SetFocus(); Start-Sleep -Milliseconds 200
+                [System.Windows.Forms.SendKeys]::SendWait(' ')
+            }
+            Log "  respondido: $($btn.Current.Name)"
+            Start-Sleep 1
+        } catch { Log "  falha ao responder caixa: $_" }
     }
 }
 

@@ -22,12 +22,12 @@
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,4" Text="1. Backup de origem"/>
-                            <ListBox x:Name="LstBackups" Height="170" SelectionChanged="Backups_SelectionChanged">
+                            <ListBox x:Name="LstBackups" Height="170" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="Backups_SelectionChanged">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Margin="2">
                                             <TextBlock FontWeight="SemiBold" Text="{Binding Title}"/>
-                                            <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="11.5" Text="{Binding Subtitle}"/>
+                                            <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="11.5" Text="{Binding Subtitle}" TextWrapping="Wrap"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>

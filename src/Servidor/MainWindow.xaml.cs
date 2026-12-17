@@ -486,6 +486,14 @@ public partial class MainWindow : Window
         menu.IsOpen = true;
     }
 
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    {
+        base.OnRenderSizeChanged(sizeInfo);
+        // em telas estreitas o "Relatório geral" vira só ícone para a barra caber numa linha
+        if (TxtGeneralReport != null)
+            TxtGeneralReport.Visibility = ActualWidth < 1180 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     /// <summary>Esconde colunas secundárias quando a tabela fica estreita (telas pequenas).</summary>
     private void Grid_SizeChanged(object sender, SizeChangedEventArgs e)
     {

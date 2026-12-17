@@ -24,9 +24,9 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
    * Ou instale com um comando: abra o PowerShell e execute <code>irm https://github.com/Fernando-Kehrwald/backup/releases/latest/download/instalar.ps1 | iex</code>, depois escolha <strong>1</strong>. O comando cria o atalho "Backup Escola - Servidor" na Área de Trabalho.</li>
 <li>Ligue o HD externo ou escolha o disco que vai guardar os backups. Prefira um disco <strong>NTFS</strong> ou <strong>exFAT</strong>. Discos FAT32 não aceitam arquivos maiores que 4 GB.</li>
 <li>Abra o <code>Servidor.exe</code>.
-   * Na primeira vez, ele pede a <strong>pasta de destino</strong>. Exemplo: <code>E:\BACKUPS_ESCOLA</code>.
+   * Enquanto não houver <strong>pasta de destino</strong>, aparece uma faixa amarela no topo com o botão <strong>Escolher pasta</strong>. Exemplo de destino: <code>E:\BACKUPS_ESCOLA</code>. Para trocar depois, clique no botão <strong>Destino</strong> no cabeçalho.
    * Se o Windows perguntar sobre o <strong>Firewall</strong>, marque <strong>Redes privadas</strong> e <strong>Redes públicas</strong> e clique em <strong>Permitir</strong>.
-   * Se não apareceu a pergunta, ou se os notebooks não encontram o servidor, abra <strong>⚙ Configurações → Rede → Configurar firewall automaticamente</strong>.</li>
+   * Se as regras do firewall não existirem, a faixa amarela oferece <strong>Liberar firewall</strong>. Também dá para fazer em <strong>⚙ Configurações → Rede → Configurar firewall automaticamente</strong>.</li>
 <li>No topo da janela aparece o <strong>IP deste computador</strong>, por exemplo <code>192.168.0.10</code>. Anote esse número.</li>
 </ol>
 <blockquote>
@@ -52,7 +52,7 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 </blockquote>
 <hr />
 <h2 id="3-identificando-cada-notebook">3. Identificando cada notebook</h2>
-<p>Clique no notebook na tabela e depois em <strong>✎ Editar identificação</strong> (ou dê dois cliques na linha). Preencha:</p>
+<p>Clique no notebook na tabela e depois em <strong>Identificação</strong>, no painel da direita (ou dê dois cliques na linha). Preencha:</p>
 <table>
 <thead>
 <tr>
@@ -125,10 +125,11 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 <p>As pastas pessoais são encontradas mesmo quando foram <strong>movidas</strong> para outro disco ou <strong>redirecionadas</strong> para o OneDrive.</p>
 <h3 id="42-iniciando">4.2 Iniciando</h3>
 <ul>
-<li><strong>▶ Iniciar backup de todos</strong>: inicia em todos os notebooks conectados, no modo padrão definido em Configurações.</li>
-<li><strong>▶ Iniciar backup dos selecionados</strong>: marque as caixas dos notebooks na tabela (ou clique em uma linha) e escolha o modo e as opções.</li>
-<li><strong>🔍 Analisar arquivos</strong>: só conta os arquivos e o tamanho, sem copiar. Depois da análise, "Iniciar backup dos selecionados" aproveita a lista pronta. Use para conferir se há espaço suficiente no destino.</li>
+<li><strong>▶ Backup de todos</strong>: inicia em todos os notebooks conectados, no modo padrão definido em Configurações.</li>
+<li><strong>▶ Backup do selecionado / dos selecionados</strong>: clique em uma linha (ou marque as caixas de vários notebooks) e escolha o modo e as opções.</li>
+<li><strong>🔍 Analisar</strong>: só conta os arquivos e o tamanho, sem copiar. Use para conferir se há espaço suficiente no destino. Depois da análise, o backup no <strong>mesmo modo</strong> aproveita a lista pronta. Se você clicar em backup enquanto a análise ainda roda, a cópia começa sozinha quando ela terminar.</li>
 </ul>
+<p>Os botões ficam cinza quando não se aplicam (ex.: <strong>Pausar</strong> só acende com um backup em andamento).</p>
 <p>No máximo <strong>N</strong> notebooks transferem ao mesmo tempo. O padrão é 5 e o número é ajustável em Configurações. Os outros aparecem como <strong>Na fila</strong> e começam sozinhos quando abre uma vaga.</p>
 <h3 id="43-acompanhando">4.3 Acompanhando</h3>
 <p>Os indicadores do topo mostram: computadores conectados, backups em andamento, na fila, concluídos, com erro, total de arquivos transferidos, volume transferido, velocidade total e <strong>espaço livre no destino</strong>.</p>
@@ -166,8 +167,8 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 <td>Tudo copiado e conferido.</td>
 </tr>
 <tr>
-<td>Concluído com avisos</td>
-<td>Terminou, mas alguns arquivos não puderam ser copiados. Veja a aba "Arquivos com erro".</td>
+<td>Concluído com pendências</td>
+<td>Terminou, mas alguns arquivos não puderam ser copiados. Veja a aba "Erros".</td>
 </tr>
 <tr>
 <td>Pausado / Interrompido</td>
@@ -183,9 +184,9 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 </tr>
 </tbody>
 </table>
-<p>Clique em um notebook para ver os <strong>detalhes</strong> no painel à direita: arquivo atual, quantidade total e restante, tamanho, usuários, discos, pastas selecionadas, categorias de arquivos, arquivos com erro e o histórico.</p>
+<p>Clique em um notebook para ver os <strong>detalhes</strong> no painel à direita: arquivo atual, quantidade total e restante, tamanho, usuários, discos, pastas selecionadas e categorias de arquivos. As abas <strong>Erros</strong>, <strong>Histórico</strong> e <strong>Registro</strong> mostram os arquivos com erro, os backups anteriores e o registro geral do servidor. O painel também tem os botões <strong>Identificação</strong>, <strong>Selecionar pastas</strong>, <strong>Restaurar aqui</strong>, <strong>Abrir pasta</strong>, <strong>Relatório</strong> e <strong>⋯</strong> (mais opções). As mesmas opções aparecem ao clicar com o <strong>botão direito</strong> na linha.</p>
 <h3 id="44-selecionando-pastas-de-um-notebook">4.4 Selecionando pastas de um notebook</h3>
-<p>Selecione um notebook conectado e clique em <strong>📂 Selecionar pastas</strong>. Aparece a árvore de pastas <strong>do notebook</strong>, lida pela rede:</p>
+<p>Selecione um notebook conectado e clique em <strong>Selecionar pastas</strong>, no painel da direita. Aparece a árvore de pastas <strong>do notebook</strong>, lida pela rede:</p>
 <ul>
 <li>👤 <strong>Usuário marcado</strong>: o perfil é copiado, de acordo com as opções da esquerda.</li>
 <li>💽 <strong>Disco marcado</strong>: faz a varredura complementar nesse disco.</li>
@@ -215,19 +216,19 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 <td>Encerra. O que já foi copiado continua no servidor.</td>
 </tr>
 <tr>
-<td>↻ Repetir arquivos com erro</td>
+<td>↻ Repetir erros</td>
 <td>Tenta de novo apenas os arquivos que falharam (ex.: arquivo que estava aberto).</td>
 </tr>
 <tr>
-<td>⇅ Alterar prioridade</td>
+<td>⋯ → Prioridade</td>
 <td>Alta, normal ou baixa. Os de prioridade alta saem da fila primeiro.</td>
 </tr>
 <tr>
-<td>📁 Abrir pasta do backup</td>
+<td>📁 Abrir pasta</td>
 <td>Abre a pasta do backup no Explorer.</td>
 </tr>
 <tr>
-<td>📄 Visualizar relatório</td>
+<td>📄 Relatório</td>
 <td>Abre o relatório individual.</td>
 </tr>
 <tr>
@@ -239,7 +240,7 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 <td>Pede de novo os dados dos notebooks (usuários, discos, navegadores abertos).</td>
 </tr>
 <tr>
-<td>🗑 Remover da lista</td>
+<td>⋯ → Remover da lista</td>
 <td>Tira da lista um notebook desconectado. Os backups não são apagados.</td>
 </tr>
 </tbody>
@@ -248,7 +249,7 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 <ul>
 <li><strong>O notebook desligou, a rede caiu ou o cliente foi fechado</strong>: a situação muda para "Interrompido". Abra o cliente de novo. O backup continua sozinho de onde parou, se a opção "Retomar automaticamente" estiver ligada (padrão).</li>
 <li><strong>O servidor foi fechado ou o computador central reiniciou</strong>: abra o servidor de novo. Os trabalhos incompletos aparecem como interrompidos e continuam quando os notebooks reconectarem.</li>
-<li><strong>Arquivos em uso</strong> (ex.: planilha aberta): o cliente tenta ler pela Cópia de Sombra do Windows (VSS). Se não der, o arquivo fica com erro. Feche o programa e use "Repetir arquivos com erro".</li>
+<li><strong>Arquivos em uso</strong> (ex.: planilha aberta): o cliente tenta ler pela Cópia de Sombra do Windows (VSS). Se não der, o arquivo fica com erro. Feche o programa e use "Repetir erros".</li>
 <li><strong>Navegador aberto</strong>: o servidor avisa. Peça para fechar o navegador antes do backup, para copiar favoritos e configurações com segurança.</li>
 </ul>
 <hr />
@@ -293,7 +294,7 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 <ol>
 <li>Ligue o notebook novo e <strong>entre no Windows com cada usuário que vai receber arquivos</strong> pelo menos uma vez. Isso cria a pasta do perfil.</li>
 <li>Abra o <code>Cliente.exe</code> no notebook novo. Ele aparece na tabela do servidor.</li>
-<li>Selecione o notebook novo e clique em <strong>⤓ Iniciar restauração</strong>.</li>
+<li>Selecione o notebook novo e clique em <strong>Restaurar aqui</strong> (painel da direita).</li>
 <li>Na janela:</li>
 <li><strong>Backup de origem</strong>: escolha o backup na lista ou clique em "Procurar outra pasta de backup" (ex.: backup em outro HD).</li>
 <li><strong>Usuários</strong>: diga para qual usuário do notebook novo vai cada usuário do backup. Escolha "(não restaurar)" para pular um usuário. O <strong>usuário principal</strong> recebe os "Outros Arquivos".</li>
@@ -349,7 +350,7 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 <li>Grave em um disco rápido, como um SSD ou um HD externo USB 3.</li>
 <li>Faça um <strong>Analisar</strong> em todos antes e compare o total com o espaço livre do destino.</li>
 <li>Faça o backup <strong>Completo</strong> com antecedência e um <strong>Incremental</strong> no dia da troca.</li>
-<li>Confira os notebooks com "Concluído com avisos" e use <strong>Repetir arquivos com erro</strong> depois de fechar os programas abertos.</li>
+<li>Confira os notebooks com "Concluído com pendências" e use <strong>Repetir erros</strong> depois de fechar os programas abertos.</li>
 <li>Guarde o HD com os backups até todos confirmarem que os arquivos estão no notebook novo.</li>
 </ul>
 <p>Problemas de rede: veja <a href="REDE_FIREWALL.md">REDE_FIREWALL.md</a>. Limitações conhecidas: veja <a href="LIMITACOES.md">LIMITACOES.md</a>.</p>

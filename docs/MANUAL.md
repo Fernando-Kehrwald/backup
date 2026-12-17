@@ -17,9 +17,9 @@ Sistema de backup e restauração centralizado para migrar os arquivos dos noteb
    * Ou instale com um comando: abra o PowerShell e execute `irm https://github.com/Fernando-Kehrwald/backup/releases/latest/download/instalar.ps1 | iex`, depois escolha **1**. O comando cria o atalho "Backup Escola - Servidor" na Área de Trabalho.
 2. Ligue o HD externo ou escolha o disco que vai guardar os backups. Prefira um disco **NTFS** ou **exFAT**. Discos FAT32 não aceitam arquivos maiores que 4 GB.
 3. Abra o `Servidor.exe`.
-   * Na primeira vez, ele pede a **pasta de destino**. Exemplo: `E:\BACKUPS_ESCOLA`.
+   * Enquanto não houver **pasta de destino**, aparece uma faixa amarela no topo com o botão **Escolher pasta**. Exemplo de destino: `E:\BACKUPS_ESCOLA`. Para trocar depois, clique no botão **Destino** no cabeçalho.
    * Se o Windows perguntar sobre o **Firewall**, marque **Redes privadas** e **Redes públicas** e clique em **Permitir**.
-   * Se não apareceu a pergunta, ou se os notebooks não encontram o servidor, abra **⚙ Configurações → Rede → Configurar firewall automaticamente**.
+   * Se as regras do firewall não existirem, a faixa amarela oferece **Liberar firewall**. Também dá para fazer em **⚙ Configurações → Rede → Configurar firewall automaticamente**.
 4. No topo da janela aparece o **IP deste computador**, por exemplo `192.168.0.10`. Anote esse número.
 
 > Deixe o computador central ligado na tomada e com a suspensão desativada. Enquanto há backups em andamento, o servidor impede que o Windows entre em suspensão.
@@ -47,7 +47,7 @@ Sistema de backup e restauração centralizado para migrar os arquivos dos noteb
 
 ## 3. Identificando cada notebook
 
-Clique no notebook na tabela e depois em **✎ Editar identificação** (ou dê dois cliques na linha). Preencha:
+Clique no notebook na tabela e depois em **Identificação**, no painel da direita (ou dê dois cliques na linha). Preencha:
 
 | Campo | Para que serve |
 |---|---|
@@ -82,9 +82,11 @@ As pastas pessoais são encontradas mesmo quando foram **movidas** para outro di
 
 ### 4.2 Iniciando
 
-* **▶ Iniciar backup de todos**: inicia em todos os notebooks conectados, no modo padrão definido em Configurações.
-* **▶ Iniciar backup dos selecionados**: marque as caixas dos notebooks na tabela (ou clique em uma linha) e escolha o modo e as opções.
-* **🔍 Analisar arquivos**: só conta os arquivos e o tamanho, sem copiar. Depois da análise, "Iniciar backup dos selecionados" aproveita a lista pronta. Use para conferir se há espaço suficiente no destino.
+* **▶ Backup de todos**: inicia em todos os notebooks conectados, no modo padrão definido em Configurações.
+* **▶ Backup do selecionado / dos selecionados**: clique em uma linha (ou marque as caixas de vários notebooks) e escolha o modo e as opções.
+* **🔍 Analisar**: só conta os arquivos e o tamanho, sem copiar. Use para conferir se há espaço suficiente no destino. Depois da análise, o backup no **mesmo modo** aproveita a lista pronta. Se você clicar em backup enquanto a análise ainda roda, a cópia começa sozinha quando ela terminar.
+
+Os botões ficam cinza quando não se aplicam (ex.: **Pausar** só acende com um backup em andamento).
 
 No máximo **N** notebooks transferem ao mesmo tempo. O padrão é 5 e o número é ajustável em Configurações. Os outros aparecem como **Na fila** e começam sozinhos quando abre uma vaga.
 
@@ -102,16 +104,16 @@ Na tabela, cada notebook mostra o progresso, a velocidade, o tempo restante e a 
 | Transferindo | Copiando. |
 | Verificando | Conferindo quantidade, tamanho e SHA-256. |
 | Concluído | Tudo copiado e conferido. |
-| Concluído com avisos | Terminou, mas alguns arquivos não puderam ser copiados. Veja a aba "Arquivos com erro". |
+| Concluído com pendências | Terminou, mas alguns arquivos não puderam ser copiados. Veja a aba "Erros". |
 | Pausado / Interrompido | Parado. Continua do ponto em que parou. |
 | Sem espaço | O destino ficou sem espaço. Libere espaço ou troque o destino e clique em Retomar. |
 | Cancelado / Falhou | Encerrado. |
 
-Clique em um notebook para ver os **detalhes** no painel à direita: arquivo atual, quantidade total e restante, tamanho, usuários, discos, pastas selecionadas, categorias de arquivos, arquivos com erro e o histórico.
+Clique em um notebook para ver os **detalhes** no painel à direita: arquivo atual, quantidade total e restante, tamanho, usuários, discos, pastas selecionadas e categorias de arquivos. As abas **Erros**, **Histórico** e **Registro** mostram os arquivos com erro, os backups anteriores e o registro geral do servidor. O painel também tem os botões **Identificação**, **Selecionar pastas**, **Restaurar aqui**, **Abrir pasta**, **Relatório** e **⋯** (mais opções). As mesmas opções aparecem ao clicar com o **botão direito** na linha.
 
 ### 4.4 Selecionando pastas de um notebook
 
-Selecione um notebook conectado e clique em **📂 Selecionar pastas**. Aparece a árvore de pastas **do notebook**, lida pela rede:
+Selecione um notebook conectado e clique em **Selecionar pastas**, no painel da direita. Aparece a árvore de pastas **do notebook**, lida pela rede:
 
 * 👤 **Usuário marcado**: o perfil é copiado, de acordo com as opções da esquerda.
 * 💽 **Disco marcado**: faz a varredura complementar nesse disco.
@@ -127,19 +129,19 @@ Clique em **Salvar configuração** ou em **Salvar e iniciar backup**. A configu
 | ⏸ Pausar | Para a transferência. Nada se perde. |
 | ⏵ Retomar | Continua de onde parou, inclusive no meio de um arquivo grande. |
 | ✖ Cancelar | Encerra. O que já foi copiado continua no servidor. |
-| ↻ Repetir arquivos com erro | Tenta de novo apenas os arquivos que falharam (ex.: arquivo que estava aberto). |
-| ⇅ Alterar prioridade | Alta, normal ou baixa. Os de prioridade alta saem da fila primeiro. |
-| 📁 Abrir pasta do backup | Abre a pasta do backup no Explorer. |
-| 📄 Visualizar relatório | Abre o relatório individual. |
+| ↻ Repetir erros | Tenta de novo apenas os arquivos que falharam (ex.: arquivo que estava aberto). |
+| ⋯ → Prioridade | Alta, normal ou baixa. Os de prioridade alta saem da fila primeiro. |
+| 📁 Abrir pasta | Abre a pasta do backup no Explorer. |
+| 📄 Relatório | Abre o relatório individual. |
 | 📊 Relatório geral | Gera e abre o relatório de todos os notebooks. |
 | ⟳ Atualizar lista | Pede de novo os dados dos notebooks (usuários, discos, navegadores abertos). |
-| 🗑 Remover da lista | Tira da lista um notebook desconectado. Os backups não são apagados. |
+| ⋯ → Remover da lista | Tira da lista um notebook desconectado. Os backups não são apagados. |
 
 ### 4.6 Se algo der errado no meio
 
 * **O notebook desligou, a rede caiu ou o cliente foi fechado**: a situação muda para "Interrompido". Abra o cliente de novo. O backup continua sozinho de onde parou, se a opção "Retomar automaticamente" estiver ligada (padrão).
 * **O servidor foi fechado ou o computador central reiniciou**: abra o servidor de novo. Os trabalhos incompletos aparecem como interrompidos e continuam quando os notebooks reconectarem.
-* **Arquivos em uso** (ex.: planilha aberta): o cliente tenta ler pela Cópia de Sombra do Windows (VSS). Se não der, o arquivo fica com erro. Feche o programa e use "Repetir arquivos com erro".
+* **Arquivos em uso** (ex.: planilha aberta): o cliente tenta ler pela Cópia de Sombra do Windows (VSS). Se não der, o arquivo fica com erro. Feche o programa e use "Repetir erros".
 * **Navegador aberto**: o servidor avisa. Peça para fechar o navegador antes do backup, para copiar favoritos e configurações com segurança.
 
 ---
@@ -192,7 +194,7 @@ O **Relatório Geral** lista todos os notebooks com o responsável, o patrimôni
 
 1. Ligue o notebook novo e **entre no Windows com cada usuário que vai receber arquivos** pelo menos uma vez. Isso cria a pasta do perfil.
 2. Abra o `Cliente.exe` no notebook novo. Ele aparece na tabela do servidor.
-3. Selecione o notebook novo e clique em **⤓ Iniciar restauração**.
+3. Selecione o notebook novo e clique em **Restaurar aqui** (painel da direita).
 4. Na janela:
    1. **Backup de origem**: escolha o backup na lista ou clique em "Procurar outra pasta de backup" (ex.: backup em outro HD).
    2. **Usuários**: diga para qual usuário do notebook novo vai cada usuário do backup. Escolha "(não restaurar)" para pular um usuário. O **usuário principal** recebe os "Outros Arquivos".
@@ -238,7 +240,7 @@ As configurações e o histórico ficam em `%LOCALAPPDATA%\BackupEscola\servidor
 * Grave em um disco rápido, como um SSD ou um HD externo USB 3.
 * Faça um **Analisar** em todos antes e compare o total com o espaço livre do destino.
 * Faça o backup **Completo** com antecedência e um **Incremental** no dia da troca.
-* Confira os notebooks com "Concluído com avisos" e use **Repetir arquivos com erro** depois de fechar os programas abertos.
+* Confira os notebooks com "Concluído com pendências" e use **Repetir erros** depois de fechar os programas abertos.
 * Guarde o HD com os backups até todos confirmarem que os arquivos estão no notebook novo.
 
 Problemas de rede: veja [REDE_FIREWALL.md](REDE_FIREWALL.md). Limitações conhecidas: veja [LIMITACOES.md](LIMITACOES.md).
