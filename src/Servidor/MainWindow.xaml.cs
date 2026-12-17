@@ -491,7 +491,11 @@ public partial class MainWindow : Window
         base.OnRenderSizeChanged(sizeInfo);
         // em telas estreitas o "Relatório geral" vira só ícone para a barra caber numa linha
         if (TxtGeneralReport != null)
-            TxtGeneralReport.Visibility = ActualWidth < 1180 ? Visibility.Collapsed : Visibility.Visible;
+        {
+            bool narrow = ActualWidth < 1180;
+            TxtGeneralReport.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+            IcoGeneralReport.Margin = narrow ? new Thickness(0) : new Thickness(0, 0, 8, 0);
+        }
     }
 
     /// <summary>Esconde colunas secundárias quando a tabela fica estreita (telas pequenas).</summary>

@@ -22,6 +22,7 @@ public static class Snap {
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
     [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool repaint);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     public static void Save(IntPtr h, string path) {
         RECT r; GetWindowRect(h, out r);
@@ -163,20 +164,12 @@ function Close-MessageBoxes([string]$answer = 'OK') {
             $txt = (All $w | Where-Object { $_.Current.ControlType -eq $CT::Text -or $_.Current.ControlType -eq $CT::Pane } | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) -join ' | '
             Log "caixa de mensagem: [$($w.Current.Name)] $txt"
             Shot $w "mensagem"
-            $btn = $null
-            foreach ($b in @($answer, 'Sim', 'Yes', 'OK')) {
-                $btn = Find $w $b $null 1
-                if ($btn) { break }
-            }
-            if (-not $btn) { continue }
-            $p = $null
-            if ($btn.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke() }
-            else {
-                # botões de MessageBox às vezes aparecem sem InvokePattern: foca e pressiona espaço
-                $btn.SetFocus(); Start-Sleep -Milliseconds 200
-                [System.Windows.Forms.SendKeys]::SendWait(' ')
-            }
-            Log "  respondido: $($btn.Current.Name)"
+            # responde direto à caixa (#32770) com WM_COMMAND: IDYES=6 / IDOK=1
+            $hwnd = [IntPtr]$w.Current.NativeWindowHandle
+            $hasYes = [bool](Find $w 'Yes' $null 0) -or [bool](Find $w 'Sim' $null 0)
+            $id = if ($hasYes) { 6 } else { 1 }
+            [void][Snap]::PostMessage($hwnd, 0x0111, [IntPtr]$id, [IntPtr]::Zero)
+            Log "  respondido: $(if ($id -eq 6) { 'Sim' } else { 'OK' })"
             Start-Sleep 1
         } catch { Log "  falha ao responder caixa: $_" }
     }

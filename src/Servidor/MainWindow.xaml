@@ -110,7 +110,7 @@
             </DockPanel.Resources>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
                 <Button Click="GeneralReport_Click" ToolTip="Gera o relatório de todos os computadores">
-                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE9F9;"/><TextBlock x:Name="TxtGeneralReport" Text="Relatório geral"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><TextBlock x:Name="IcoGeneralReport" Style="{StaticResource Icon}" Text="&#xE9F9;"/><TextBlock x:Name="TxtGeneralReport" Text="Relatório geral"/></StackPanel>
                 </Button>
                 <Button Click="Refresh_Click" Margin="0,0,0,6" ToolTip="Pede de novo as informações dos computadores conectados">
                     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE72C;" Margin="0"/></StackPanel>
