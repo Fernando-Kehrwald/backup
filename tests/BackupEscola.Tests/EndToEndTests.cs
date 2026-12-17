@@ -106,7 +106,7 @@ public class EndToEndTests
         Assert.True(File.Exists(Path.Combine(dest, "Relatório.html")));
         Assert.True(File.Exists(Path.Combine(dest, "Relatório.csv")));
         Assert.True(File.Exists(Path.Combine(dest, "_info_backup.json")));
-        string html = File.ReadAllText(Path.Combine(dest, "Relatório.html"));
+        string html = TestUtil.ReadReport(Path.Combine(dest, "Relatório.html"));
         Assert.Contains("Maria Silva", html);
         Assert.Contains("PAT-001", html);
         await TestUtil.WaitUntil(() => File.Exists(Path.Combine(server.Manager.Settings.DestinationRoot, "Relatório Geral.html")), TimeSpan.FromSeconds(10), "relatório geral");
@@ -475,7 +475,7 @@ public class EndToEndTests
         Assert.Equal(JobStatus.CompletedWithIssues, job.Status);
         Assert.Equal(5, job.DoneFiles);
         Assert.Equal(1, job.FailedFiles);
-        string csv = File.ReadAllText(Path.Combine(job.Row.DestFolder!, "Relatório.csv"));
+        string csv = TestUtil.ReadReport(Path.Combine(job.Row.DestFolder!, "Relatório.csv"));
         Assert.Contains("vai sumir.txt", csv);
         Assert.Contains("não encontrado", csv, StringComparison.OrdinalIgnoreCase);
 

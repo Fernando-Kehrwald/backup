@@ -72,6 +72,22 @@ public sealed class FakeEnvironment : IClientEnvironment
 
 public static class TestUtil
 {
+    /// <summary>Lê um relatório, esperando o servidor terminar de gravá-lo (é gerado logo após o status final).</summary>
+    public static string ReadReport(string path)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            try
+            {
+                if (File.Exists(path)) return File.ReadAllText(path);
+            }
+            catch (IOException) when (sw.Elapsed < TimeSpan.FromSeconds(10)) { }
+            if (sw.Elapsed > TimeSpan.FromSeconds(10)) return File.ReadAllText(path);
+            Thread.Sleep(100);
+        }
+    }
+
     public static string NewTempDir(string prefix)
     {
         string p = Path.Combine(Path.GetTempPath(), "bkesc_tests", prefix + "_" + Guid.NewGuid().ToString("N")[..8]);
