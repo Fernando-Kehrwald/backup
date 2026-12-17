@@ -77,7 +77,7 @@ public class EndToEndTests
         Assert.True(File.Exists(F("Maria/Vídeos/apresentacao.mp4")));
         Assert.True(File.Exists(F("Maria/Projetos Escolares/feira.pptx")), "pastas personalizadas do perfil");
         Assert.True(File.Exists(F("Professor/Documentos/provas/prova 1.pdf")), "outros usuários");
-        Assert.True(File.Exists(F("Outros Arquivos/Raiz/Material Escolar/aula 1.docx")), "varredura complementar");
+        Assert.True(File.Exists(F($"Outros Arquivos/{PathUtil.DriveLabel(env.DriveRoot)}/Material Escolar/aula 1.docx")), "varredura complementar");
 
         // navegadores
         Assert.True(File.Exists(F("Maria/Navegadores/Chrome/Default/Bookmarks")));
@@ -91,11 +91,11 @@ public class EndToEndTests
         Assert.False(Directory.Exists(F("Maria/AppData")));
         Assert.False(File.Exists(F("Maria/NTUSER.DAT")));
         Assert.False(File.Exists(F("Maria/Área de Trabalho/desktop.ini")));
-        Assert.False(File.Exists(F("Outros Arquivos/Raiz/Material Escolar/programa.exe")));
-        Assert.False(Directory.Exists(F("Outros Arquivos/Raiz/Windows")));
-        Assert.False(Directory.Exists(F("Outros Arquivos/Raiz/Program Files")));
-        Assert.False(Directory.Exists(F("Outros Arquivos/Raiz/xampp")));
-        Assert.False(Directory.Exists(F("Outros Arquivos/Raiz/Users")), "perfis não são duplicados na varredura complementar");
+        Assert.False(File.Exists(F($"Outros Arquivos/{PathUtil.DriveLabel(env.DriveRoot)}/Material Escolar/programa.exe")));
+        Assert.False(Directory.Exists(F($"Outros Arquivos/{PathUtil.DriveLabel(env.DriveRoot)}/Windows")));
+        Assert.False(Directory.Exists(F($"Outros Arquivos/{PathUtil.DriveLabel(env.DriveRoot)}/Program Files")));
+        Assert.False(Directory.Exists(F($"Outros Arquivos/{PathUtil.DriveLabel(env.DriveRoot)}/xampp")));
+        Assert.False(Directory.Exists(F($"Outros Arquivos/{PathUtil.DriveLabel(env.DriveRoot)}/Users")), "perfis não são duplicados na varredura complementar");
         Assert.Empty(Directory.GetFiles(dest, "*.bkpart", SearchOption.AllDirectories));
 
         // integridade e datas preservadas
@@ -325,7 +325,7 @@ public class EndToEndTests
         Assert.Equal(OldDate, File.GetLastWriteTimeUtc(Path.Combine(docs, "Planos", "plano de aula.docx")));
         Assert.True(File.Exists(Path.Combine(nu.KnownFolders[KnownFolder.Desktop], "lista de chamada.txt")));
         Assert.True(File.Exists(Path.Combine(nu.ProfilePath, "Projetos Escolares", "feira.pptx")));
-        Assert.True(File.Exists(Path.Combine(docs, "Arquivos restaurados", "Raiz", "Material Escolar", "aula 1.docx")));
+        Assert.True(File.Exists(Path.Combine(docs, "Arquivos restaurados", PathUtil.DriveLabel(oldEnv.DriveRoot), "Material Escolar", "aula 1.docx")));
         Assert.True(File.Exists(Path.Combine(docs, "Navegadores (backup)", "Chrome", "Default", "Favoritos para importar.html")));
         Assert.False(Directory.Exists(Path.Combine(docs, "provas")), "usuário Professor não foi selecionado");
         Assert.Equal(
@@ -421,7 +421,7 @@ public class EndToEndTests
         Assert.False(Directory.Exists(Path.Combine(dest, "Maria", "Documentos", "Planos")), "pasta desmarcada");
         Assert.False(Directory.Exists(Path.Combine(dest, "Maria", "Imagens")), "pasta conhecida desmarcada");
         Assert.False(Directory.Exists(Path.Combine(dest, "Professor")), "usuário não selecionado");
-        Assert.True(File.Exists(Path.Combine(dest, "Outros Arquivos", "Raiz", PathUtil.WithoutRoot(extra).Replace('/', Path.DirectorySeparatorChar), "dados.bin")));
+        Assert.True(File.Exists(Path.Combine(dest, "Outros Arquivos", PathUtil.DriveLabel(extra), PathUtil.WithoutRoot(extra).Replace('/', Path.DirectorySeparatorChar), "dados.bin")));
     }
 
     [Fact]

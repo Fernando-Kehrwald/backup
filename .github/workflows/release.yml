@@ -38,7 +38,6 @@ jobs:
 
       - name: Testes no Windows
         run: dotnet test tests/BackupEscola.Tests -c Release
-        continue-on-error: true
 
       - name: Gerar executáveis
         shell: pwsh
