@@ -655,7 +655,15 @@ public sealed class JobManager : IAsyncDisposable
                     status = "Desconectado";
                     kind = StatusKind.Offline;
                 }
-                if (job.Type == JobType.Restore) status = "Restauração: " + status;
+                if (job.Type == JobType.Restore)
+                    status = job.Status switch
+                    {
+                        JobStatus.Completed => "Restaurado",
+                        JobStatus.CompletedWithIssues => "Restaurado c/ pendências",
+                        JobStatus.Transferring => "Restaurando",
+                        _ when status == "Desconectado" => status,
+                        _ => "Restauração: " + status.ToLowerInvariant(),
+                    };
                 switch (job.Status)
                 {
                     case JobStatus.Transferring or JobStatus.Scanning or JobStatus.Verifying: running++; break;

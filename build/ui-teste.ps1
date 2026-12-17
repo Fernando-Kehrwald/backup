@@ -339,7 +339,7 @@ if (Click $main 'Restaurar aqui') {
         Start-Sleep 5
         while ($sw.Elapsed.TotalSeconds -lt 180) {
             Close-MessageBoxes
-            $done = Find $main 'Restaura??o: Conclu?do*' $CT::Text 1
+            $done = Find $main 'Restaurado*' $CT::Text 1
             if ($done) { break }
             Start-Sleep 3
         }

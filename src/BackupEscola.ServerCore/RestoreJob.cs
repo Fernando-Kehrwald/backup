@@ -297,7 +297,7 @@ public sealed class RestoreJob : JobBase
             Row.Finished = DateTime.UtcNow;
             SetStatus(FailedFiles > 0 ? JobStatus.CompletedWithIssues : JobStatus.Completed);
         }
-        Log($"Restauração {StatusLabel.ToLowerInvariant()}: {Fmt.Number(DoneFiles)} restaurados, {Fmt.Number(SkippedFiles)} ignorados, {Fmt.Number(FailedFiles)} com erro — {Fmt.Bytes(DoneBytes)} em {Fmt.DurationLong(Elapsed)}.",
+        Log($"Restauração {(FailedFiles > 0 ? "concluída com pendências" : "concluída")}: {Fmt.Number(DoneFiles)} restaurados, {Fmt.Number(SkippedFiles)} ignorados, {Fmt.Number(FailedFiles)} com erro — {Fmt.Bytes(DoneBytes)} em {Fmt.DurationLong(Elapsed)}.",
             FailedFiles > 0 ? 1 : 0);
         WriteReports();
         _ = Machine.Session?.SendAsync(BuildClientStatus());
