@@ -100,8 +100,16 @@ function Find([object]$root, [string]$like, $type = $null, [int]$timeout = 5) {
 }
 
 function Click([object]$root, [string]$like, $type = $CT::Button) {
-    $e = Find $root $like $type
+    $e = Find $root $like $type 2
+    if (-not $e) {
+        # botões com ícone + texto: encontra o texto e sobe até o botão
+        $t = Find $root $like $CT::Text 3
+        $walker = [System.Windows.Automation.TreeWalker]::RawViewWalker
+        while ($t -and $t.Current.ControlType -ne $CT::Button) { $t = $walker.GetParent($t) }
+        $e = $t
+    }
     if (-not $e) { Problem "botão não encontrado: $like"; return $false }
+    if (-not $e.Current.IsEnabled) { Problem "botão desativado: $like"; return $false }
     try {
         $p = $null
         if ($e.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke() }
@@ -203,7 +211,7 @@ Shot $main "servidor-selecionado"
 Dump $main "servidor-selecionado"
 
 # --- identificação
-if (Click $main '*identifica*') {
+if (Click $main 'Identifica*') {
     $dlg = Wait-Window 'Editar identifica*' 10
     if ($dlg) {
         SetText $dlg 'TxtResponsible' 'Maria Silva'
@@ -217,7 +225,7 @@ if (Click $main '*identifica*') {
 Close-MessageBoxes
 
 # --- configurações
-if (Click $main '*Configura*') {
+if (Click $main 'Configura*') {
     $dlg = Wait-Window 'Configura*' 10
     if ($dlg) {
         Shot $dlg "config-geral"
@@ -231,7 +239,7 @@ if (Click $main '*Configura*') {
 Close-MessageBoxes
 
 # --- selecionar pastas
-if (Click $main '*Selecionar pastas*') {
+if (Click $main 'Selecionar pastas') {
     $dlg = Wait-Window 'Selecionar pastas*' 10
     if ($dlg) {
         Start-Sleep 4
@@ -248,7 +256,7 @@ if (Click $main '*Selecionar pastas*') {
 Close-MessageBoxes
 
 # --- analisar
-if (Click $main '*Analisar*') {
+if (Click $main 'Analisar') {
     $dlg = Wait-Window 'Analisar*' 10
     if ($dlg) {
         Shot $dlg "dialogo-analisar"
@@ -261,7 +269,7 @@ if (Click $main '*Analisar*') {
 }
 
 # --- backup
-if (Click $main '*dos selecionados*') {
+if (Click $main 'Backup do*') {
     $dlg = Wait-Window 'Iniciar backup*' 10
     if ($dlg) {
         $rb = Find $dlg 'RbRapido' $CT::RadioButton
@@ -287,7 +295,7 @@ if (Click $main '*dos selecionados*') {
         Dump $cw "cliente-apos-backup"
         $t = Find $main 'Hist*' $CT::TabItem
         if (SelectItem $t) { Start-Sleep 1; Shot $main "servidor-historico" }
-        $t = Find $main 'Arquivos com erro*' $CT::TabItem
+        $t = Find $main 'Erros*' $CT::TabItem
         if (SelectItem $t) { Start-Sleep 1; Shot $main "servidor-erros"; Dump $main "servidor-erros" }
         $t = Find $main 'Detalhes' $CT::TabItem
         SelectItem $t | Out-Null
@@ -295,7 +303,7 @@ if (Click $main '*dos selecionados*') {
 }
 
 # --- restauração
-if (Click $main '*restaura*') {
+if (Click $main 'Restaurar aqui') {
     $dlg = Wait-Window 'Restaura*' 10
     if ($dlg) {
         Start-Sleep 1

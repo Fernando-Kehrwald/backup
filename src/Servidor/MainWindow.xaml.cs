@@ -27,22 +27,82 @@ public partial class MainWindow : Window
         _timer.Tick += (_, _) => RefreshAll();
         Loaded += OnLoaded;
         Closing += OnClosing;
+        if (SystemParameters.WorkArea.Width < 1500 || SystemParameters.WorkArea.Height < 880) WindowState = WindowState.Maximized;
+        if (SystemParameters.WorkArea.Width < 1250) DetailsColumn.Width = new GridLength(340);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         var ips = Discovery.GetLocalIPv4Addresses();
-        TxtServerInfo.Text = M.ServerStartError ??
-                             $"Aguardando notebooks — IP deste computador: {(ips.Count > 0 ? string.Join(", ", ips) : "desconhecido")} — porta {M.ListeningPort}";
+        string ipText = ips.Count > 0 ? string.Join("  ou  ", ips) : "desconhecido";
+        TxtEmptyIp.Text = ips.Count > 0 ? string.Join("   ", ips) : "—";
+        TxtServerInfo.Text = M.ServerStartError ?? $"Servidor ativo — IP deste computador: {ipText}  (porta {M.ListeningPort})";
         if (M.ServerStartError != null)
             MessageBox.Show(this, M.ServerStartError, "Backup Escola", MessageBoxButton.OK, MessageBoxImage.Error);
         RefreshAll();
         _timer.Start();
-        if (string.IsNullOrWhiteSpace(M.Settings.DestinationRoot))
+        CheckFirewallAsync();
+    }
+
+    // ================================================================= aviso no topo
+
+    private enum BannerAction { None, Destination, Firewall }
+    private BannerAction _bannerAction;
+    private bool? _firewallOk;
+
+    private async void CheckFirewallAsync()
+    {
+        _firewallOk = await Task.Run(() => Shell.FirewallRulesExist());
+        UpdateBanner(null);
+    }
+
+    private void UpdateBanner(DashboardStats? stats)
+    {
+        string? text = null;
+        string button = "";
+        var action = BannerAction.None;
+        bool remoteClient = M.Machines.Any(m => m.Connected && m.Ip.Length > 0 && m.Ip != "127.0.0.1" && m.Ip != "::1");
+        if (M.ServerStartError != null)
         {
-            MessageBox.Show(this, "Bem-vindo! Primeiro, escolha a pasta (ou HD externo) onde os backups serão guardados.", "Backup Escola",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-            ChangeDestination_Click(this, new RoutedEventArgs());
+            text = M.ServerStartError;
+        }
+        else if (string.IsNullOrWhiteSpace(M.Settings.DestinationRoot))
+        {
+            text = "Escolha a pasta, o disco ou o HD externo onde os backups serão guardados.";
+            button = "Escolher destino";
+            action = BannerAction.Destination;
+        }
+        else if (stats != null && stats.FreeSpace >= 0 && stats.FreeSpace < (long)((M.Settings.MinFreeSpaceGB + 5) * 1024 * 1024 * 1024))
+        {
+            text = $"Pouco espaço no destino ({Fmt.Bytes(stats.FreeSpace)} livres). Libere espaço ou escolha outro disco.";
+            button = "Alterar destino";
+            action = BannerAction.Destination;
+        }
+        else if (_firewallOk == false && !remoteClient)
+        {
+            text = "O Firewall do Windows pode impedir que os notebooks encontrem este servidor. Libere o acesso (será pedida a senha de administrador).";
+            button = "Liberar no firewall";
+            action = BannerAction.Firewall;
+        }
+        _bannerAction = action;
+        Banner.Visibility = text == null ? Visibility.Collapsed : Visibility.Visible;
+        BannerText.Text = text ?? "";
+        BannerButton.Content = button;
+        BannerButton.Visibility = action == BannerAction.None ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void Banner_Click(object sender, RoutedEventArgs e)
+    {
+        switch (_bannerAction)
+        {
+            case BannerAction.Destination:
+                ChangeDestination_Click(sender, e);
+                break;
+            case BannerAction.Firewall:
+                bool ok = Shell.ConfigureFirewall(M.Settings.TcpPort, M.Settings.DiscoveryPort, out string msg);
+                MessageBox.Show(this, msg, "Firewall", MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
+                CheckFirewallAsync();
+                break;
         }
     }
 
@@ -81,7 +141,7 @@ public partial class MainWindow : Window
             _rows.Remove(_byId[gone]);
             _byId.Remove(gone);
         }
-        TxtEmpty.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        EmptyState.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         StatConnected.Text = stats.Connected.ToString();
         StatRunning.Text = stats.Running.ToString();
@@ -106,6 +166,34 @@ public partial class MainWindow : Window
             TxtLastLog.Text = log.Count > 0 ? log[^1] : "Pronto.";
         }
         RefreshDetails();
+        UpdateCommands();
+        UpdateBanner(stats);
+    }
+
+    /// <summary>Ativa somente os comandos que fazem sentido para a seleção atual.</summary>
+    private void UpdateCommands()
+    {
+        var ids = SelectedIds();
+        var machines = ids.Select(M.GetMachine).Where(m => m != null).Select(m => m!).ToList();
+        var jobs = machines.Select(m => m.CurrentJob).Where(j => j != null).Select(j => j!).ToList();
+        int checkedCount = _rows.Count(r => r.IsChecked);
+        BtnStartAll.IsEnabled = M.Machines.Any(m => m.Connected);
+        BtnStartSel.IsEnabled = machines.Any(m => m.Connected);
+        BtnAnalyze.IsEnabled = BtnStartSel.IsEnabled;
+        TxtStartSel.Text = checkedCount > 1 ? $"Backup dos selecionados ({checkedCount})" : "Backup do selecionado";
+        BtnPause.IsEnabled = jobs.Any(j => j.Status is JobStatus.Transferring or JobStatus.Scanning or JobStatus.Queued or JobStatus.WaitingSpace or JobStatus.WaitingConnection);
+        BtnResume.IsEnabled = jobs.Any(j => j.Status is JobStatus.Paused or JobStatus.Interrupted or JobStatus.WaitingSpace or JobStatus.Failed);
+        BtnCancel.IsEnabled = jobs.Any(j => !StatusText.IsTerminal(j.Status));
+        BtnRetry.IsEnabled = jobs.Any(j => j.FailedFiles > 0 && !StatusText.IsActive(j.Status));
+
+        var sel = (Grid.SelectedItem as MachineRowVM) is { } vm ? M.GetMachine(vm.MachineId) : null;
+        BtnFolders.IsEnabled = sel?.Connected == true;
+        BtnRestore.IsEnabled = sel?.Connected == true;
+        string? folder = sel?.CurrentJob?.Row.DestFolder;
+        BtnOpenFolder.IsEnabled = !string.IsNullOrEmpty(folder) && Directory.Exists(folder);
+        BtnReport.IsEnabled = sel?.CurrentJob is { } cj && StatusText.IsTerminal(cj.Status);
+
+        TxtSelection.Text = checkedCount > 0 ? $"{checkedCount} marcado(s)" : "";
     }
 
     private string? _detailsMachine;
@@ -116,10 +204,11 @@ public partial class MainWindow : Window
     {
         string? id = (Grid.SelectedItem as MachineRowVM)?.MachineId;
         var m = id != null ? M.GetMachine(id) : null;
+        DEmpty.Visibility = m == null ? Visibility.Visible : Visibility.Collapsed;
+        DContent.Visibility = m == null ? Visibility.Collapsed : Visibility.Visible;
         if (m == null)
         {
-            DTitle.Text = "Selecione um computador";
-            DSubtitle.Text = "Clique em uma linha da tabela para ver os detalhes.";
+            _detailsMachine = null;
             return;
         }
         bool changedMachine = id != _detailsMachine;
@@ -154,6 +243,7 @@ public partial class MainWindow : Window
         }
         FillGrid(DOpGrid, op);
         DCurrentFile.Text = string.IsNullOrEmpty(d?.CurrentFile) ? "—" : d!.CurrentFile;
+        DCurrentPanel.Visibility = string.IsNullOrEmpty(d?.CurrentFile) ? Visibility.Collapsed : Visibility.Visible;
 
         var i = m.Info;
         FillGrid(DInfoGrid, new List<(string, string)>
@@ -175,6 +265,8 @@ public partial class MainWindow : Window
         DSelected.Text = d == null || d.SelectedFolders.Count == 0
             ? (m.CustomPlan != null ? "Configuração individual definida (Selecionar pastas)." : "—")
             : string.Join("\n", d.SelectedFolders.Select(s => "• " + s));
+        DSelectedPanel.Visibility = DSelected.Text == "—" ? Visibility.Collapsed : Visibility.Visible;
+        DCategoriesPanel.Visibility = d == null || d.Categories.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         DCategories.Text = d == null || d.Categories.Count == 0 ? "—" :
             string.Join("\n", d.Categories.OrderByDescending(c => c.Value.Bytes).Select(c => $"• {c.Key}: {Fmt.Number(c.Value.Count)} arquivos — {Fmt.Bytes(c.Value.Bytes)}"));
 
@@ -189,14 +281,14 @@ public partial class MainWindow : Window
             {
                 _errorsCount = d.Problems.Count;
                 ErrorsList.ItemsSource = d.Problems;
-                TabErrors.Header = d.FailedFiles > 0 ? $"Arquivos com erro ({Fmt.Number(d.FailedFiles)})" : "Arquivos com erro";
+                TabErrors.Header = d.FailedFiles > 0 ? $"Erros ({Fmt.Number(d.FailedFiles)})" : "Erros";
             }
         }
         else if (changedMachine)
         {
             HistoryList.ItemsSource = null;
             ErrorsList.ItemsSource = null;
-            TabErrors.Header = "Arquivos com erro";
+            TabErrors.Header = "Erros";
             _historyCount = _errorsCount = -1;
         }
     }
@@ -227,6 +319,13 @@ public partial class MainWindow : Window
     }
 
     // ================================================================= seleção
+
+    /// <summary>Ação vinda do menu de contexto: atua só na linha clicada.</summary>
+    private List<string> Targets(object sender)
+    {
+        if (sender is MenuItem && Grid.SelectedItem is MachineRowVM vm) return new List<string> { vm.MachineId };
+        return SelectedIds();
+    }
 
     /// <summary>Computadores marcados; se nenhum estiver marcado, o da linha selecionada.</summary>
     private List<string> SelectedIds()
@@ -271,12 +370,14 @@ public partial class MainWindow : Window
     {
         bool v = ChkAll.IsChecked == true;
         foreach (var r in _rows) r.IsChecked = v;
+        UpdateCommands();
     }
 
     private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         _historyCount = _errorsCount = -1;
         RefreshDetails();
+        UpdateCommands();
     }
 
     private void Grid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -321,7 +422,7 @@ public partial class MainWindow : Window
 
     private void StartSelected_Click(object sender, RoutedEventArgs e)
     {
-        var ids = SelectedIds();
+        var ids = Targets(sender);
         if (!EnsureAny(ids) || !EnsureDestination()) return;
         var dlg = new BackupOptionsWindow(ids.Count, analyze: false) { Owner = this };
         if (dlg.ShowDialog() != true) return;
@@ -330,7 +431,7 @@ public partial class MainWindow : Window
 
     private void Analyze_Click(object sender, RoutedEventArgs e)
     {
-        var ids = SelectedIds();
+        var ids = Targets(sender);
         if (!EnsureAny(ids)) return;
         var dlg = new BackupOptionsWindow(ids.Count, analyze: true) { Owner = this };
         if (dlg.ShowDialog() != true) return;
@@ -352,19 +453,19 @@ public partial class MainWindow : Window
 
     private void Pause_Click(object sender, RoutedEventArgs e)
     {
-        var ids = SelectedIds();
+        var ids = Targets(sender);
         if (EnsureAny(ids)) ShowMessages(M.Pause(ids));
     }
 
     private void Resume_Click(object sender, RoutedEventArgs e)
     {
-        var ids = SelectedIds();
+        var ids = Targets(sender);
         if (EnsureAny(ids)) ShowMessages(M.Resume(ids));
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {
-        var ids = SelectedIds();
+        var ids = Targets(sender);
         if (!EnsureAny(ids)) return;
         var r = MessageBox.Show(this, $"Cancelar a operação em {ids.Count} computador(es)?\n\nOs arquivos já copiados permanecem no servidor. Nenhum arquivo do notebook é apagado.",
             "Cancelar", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
@@ -373,19 +474,23 @@ public partial class MainWindow : Window
 
     private void Retry_Click(object sender, RoutedEventArgs e)
     {
-        var ids = SelectedIds();
+        var ids = Targets(sender);
         if (EnsureAny(ids)) ShowMessages(M.RetryErrors(ids));
     }
 
-    private void Priority_Click(object sender, RoutedEventArgs e)
+    private void More_Click(object sender, RoutedEventArgs e)
     {
-        BtnPriority.ContextMenu.PlacementTarget = BtnPriority;
-        BtnPriority.ContextMenu.IsOpen = true;
+        var menu = (ContextMenu)FindResource("MachineMenu");
+        menu.PlacementTarget = (UIElement)sender;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen = true;
     }
+
+    private void RowCheck_Click(object sender, RoutedEventArgs e) => UpdateCommands();
 
     private void PriorityItem_Click(object sender, RoutedEventArgs e)
     {
-        var ids = SelectedIds();
+        var ids = Targets(sender);
         if (!EnsureAny(ids)) return;
         int p = int.Parse((string)((MenuItem)sender).Tag);
         M.SetPriority(ids, p);
@@ -470,7 +575,7 @@ public partial class MainWindow : Window
 
     private void Remove_Click(object sender, RoutedEventArgs e)
     {
-        var ids = SelectedIds();
+        var ids = Targets(sender);
         if (!EnsureAny(ids)) return;
         var offline = ids.Where(id => M.GetMachine(id) is { Connected: false }).ToList();
         if (offline.Count == 0)

@@ -45,6 +45,11 @@ public sealed class MachineRowVM : Observable
     private Brush _statusFore = Brushes.Black;
     private string _priority = "Normal";
     private bool _connected;
+    private string _subtitle = "";
+    private string _idLine = "";
+    private string _progressDetail = "";
+    private string _priorityBadge = "";
+    private StatusKind _kind;
 
     public MachineRowVM(string id) => MachineId = id;
 
@@ -68,6 +73,11 @@ public sealed class MachineRowVM : Observable
     public string Priority { get => _priority; private set => Set(ref _priority, value); }
     public bool Connected { get => _connected; private set => Set(ref _connected, value); }
     public FontWeight ComputerWeight => FontWeights.SemiBold;
+    public string Subtitle { get => _subtitle; private set => Set(ref _subtitle, value); }
+    public string IdLine { get => _idLine; private set => Set(ref _idLine, value); }
+    public string ProgressDetail { get => _progressDetail; private set => Set(ref _progressDetail, value); }
+    public string PriorityBadge { get => _priorityBadge; private set => Set(ref _priorityBadge, value); }
+    public StatusKind Kind { get => _kind; private set => Set(ref _kind, value); }
 
     public void Update(MachineRow r)
     {
@@ -89,6 +99,18 @@ public sealed class MachineRowVM : Observable
         if (!ReferenceEquals(StatusFore, fore)) StatusFore = fore;
         Priority = r.Priority > 0 ? "Alta" : r.Priority < 0 ? "Baixa" : "Normal";
         Connected = r.Connected;
+        Kind = r.Kind;
+        string user = r.User.Contains('\\') ? r.User[(r.User.LastIndexOf('\\') + 1)..] : r.User;
+        Subtitle = string.Join("  ·  ", new[] { string.IsNullOrWhiteSpace(r.Responsible) ? "Sem responsável" : r.Responsible, user }.Where(x => !string.IsNullOrWhiteSpace(x)));
+        var ids = new[] { r.Patrimony, r.Sector }.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+        IdLine = ids.Count > 0 ? string.Join("  ·  ", ids) : "—";
+        if (r.Kind == StatusKind.Active)
+            ProgressDetail = string.Join("  ·  ", new[] { r.Speed > 0 ? Fmt.Speed(r.Speed) : "", r.Eta.HasValue ? "resta " + Fmt.Duration(r.Eta.Value) : "" }.Where(x => x.Length > 0));
+        else if (r.Kind == StatusKind.Queued)
+            ProgressDetail = "aguardando vaga na fila";
+        else
+            ProgressDetail = "";
+        PriorityBadge = r.Priority > 0 ? "PRIORIDADE ALTA" : r.Priority < 0 ? "PRIORIDADE BAIXA" : "";
     }
 
     private static readonly Dictionary<StatusKind, (Brush, Brush)> Palette = new()
@@ -226,6 +248,30 @@ public static class Shell
         catch (Exception ex)
         {
             MessageBox.Show("Não foi possível abrir a pasta:\n" + path + "\n\n" + ex.Message, "Backup Escola", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    /// <summary>Verifica (sem pedir administrador) se as regras do Backup Escola existem no Firewall do Windows.</summary>
+    public static bool? FirewallRulesExist()
+    {
+        try
+        {
+            var psi = new ProcessStartInfo("netsh", "advfirewall firewall show rule name=\"Backup Escola - Servidor TCP\"")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+            using var p = Process.Start(psi);
+            if (p == null) return null;
+            p.StandardOutput.ReadToEnd();
+            if (!p.WaitForExit(10000)) return null;
+            return p.ExitCode == 0;
+        }
+        catch
+        {
+            return null;
         }
     }
 

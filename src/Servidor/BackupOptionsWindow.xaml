@@ -1,7 +1,7 @@
 <Window x:Class="BackupEscola.Servidor.BackupOptionsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Style="{StaticResource DialogWindow}" Title="Iniciar backup" Width="640" SizeToContent="Height" ResizeMode="NoResize">
+        Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner" Title="Iniciar backup" Width="640" SizeToContent="Height" ResizeMode="NoResize">
     <StackPanel Margin="18">
         <TextBlock x:Name="TxtTitle" Style="{StaticResource SectionTitle}" FontSize="16" Margin="0,0,0,8"/>
 
