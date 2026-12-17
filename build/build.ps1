@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Compila o Backup Escola e gera dist\Servidor.exe e dist\Cliente.exe (executáveis únicos, sem instalação).
 .EXAMPLE

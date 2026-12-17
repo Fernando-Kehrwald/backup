@@ -13,7 +13,8 @@ Sistema de backup e restauração centralizado para migrar os arquivos dos noteb
 
 ### 1.1 Computador central (servidor)
 
-1. Copie o `Servidor.exe` para uma pasta do computador central, por exemplo `C:\BackupEscola\`.
+1. Baixe o `Servidor.exe` em https://github.com/Fernando-Kehrwald/backup/releases/latest/download/Servidor.exe e coloque-o em uma pasta do computador central, por exemplo `C:\BackupEscola\`.
+   * Ou instale com um comando: abra o PowerShell e execute `irm https://github.com/Fernando-Kehrwald/backup/releases/latest/download/instalar.ps1 | iex`, depois escolha **1**. O comando cria o atalho "Backup Escola - Servidor" na Área de Trabalho.
 2. Ligue o HD externo ou escolha o disco que vai guardar os backups. Prefira um disco **NTFS** ou **exFAT**. Discos FAT32 não aceitam arquivos maiores que 4 GB.
 3. Abra o `Servidor.exe`.
    * Na primeira vez, ele pede a **pasta de destino**. Exemplo: `E:\BACKUPS_ESCOLA`.
@@ -25,7 +26,7 @@ Sistema de backup e restauração centralizado para migrar os arquivos dos noteb
 
 ### 1.2 Pendrive
 
-1. Copie o `Cliente.exe` para o pendrive.
+1. Baixe o `Cliente.exe` em https://github.com/Fernando-Kehrwald/backup/releases/latest/download/Cliente.exe e copie-o para o pendrive.
 2. Opcional, mas recomendado em redes Wi-Fi: crie no pendrive um arquivo `servidor.txt` com o IP do servidor, por exemplo `192.168.0.10`. Há um modelo pronto em `servidor.txt.exemplo`.
 
 ---

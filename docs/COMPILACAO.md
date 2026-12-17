@@ -1,5 +1,9 @@
 # Compilação
 
+## Compilação automática no GitHub
+
+O arquivo `.github/workflows/release.yml` compila tudo em uma máquina Windows do GitHub a cada envio de código. No branch principal, ele também publica uma Release com `Servidor.exe`, `Cliente.exe`, `BackupEscola.zip` e `instalar.ps1`. Assim ninguém precisa compilar: basta baixar pelos links do README. Para gerar de novo sem alterar código, use **Actions → Gerar executáveis → Run workflow**.
+
 ## Requisitos
 
 * **.NET SDK 10** (gratuito): https://dotnet.microsoft.com/download/dotnet/10.0

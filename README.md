@@ -5,6 +5,28 @@ Sistema **centralizado** de backup e restauração para migrar os arquivos de 20
 * **Servidor.exe**: painel no computador central. Recebe as conexões, inicia e acompanha os backups, guarda os arquivos organizados por responsável, computador, data e usuário, verifica a integridade (quantidade, tamanho e SHA-256), gera relatórios HTML/CSV e comanda as restaurações.
 * **Cliente.exe**: programa portátil, sem instalação, que roda do pendrive em cada notebook. Encontra o servidor sozinho na rede, informa o equipamento e espera ordens. Nunca inicia um backup por conta própria.
 
+## ⬇ Download (sem compilar nada)
+
+| | Link direto |
+|---|---|
+| **Servidor** (computador central) | [**Baixar Servidor.exe**](https://github.com/Fernando-Kehrwald/backup/releases/latest/download/Servidor.exe) |
+| **Cliente** (cada notebook / pendrive) | [**Baixar Cliente.exe**](https://github.com/Fernando-Kehrwald/backup/releases/latest/download/Cliente.exe) |
+| Tudo junto, com manual | [BackupEscola.zip](https://github.com/Fernando-Kehrwald/backup/releases/latest/download/BackupEscola.zip) |
+
+Baixe e dê dois cliques. Não há instalação e o .NET não é necessário. Se o Windows mostrar **"O Windows protegeu o computador"**, clique em **Mais informações → Executar assim mesmo**.
+
+### Ou instale com um comando
+
+Abra o **PowerShell** (tecla Windows, digite *PowerShell*, Enter), cole a linha abaixo e tecle Enter:
+
+```powershell
+irm https://github.com/Fernando-Kehrwald/backup/releases/latest/download/instalar.ps1 | iex
+```
+
+Ele pergunta se é o Servidor ou o Cliente, baixa a versão mais recente, cria um atalho na Área de Trabalho e abre o programa. Para atualizar, rode o mesmo comando de novo.
+
+Os executáveis são gerados automaticamente pelo GitHub (aba [Actions](https://github.com/Fernando-Kehrwald/backup/actions)) a cada alteração do código, e ficam em [Releases](https://github.com/Fernando-Kehrwald/backup/releases).
+
 ## Destaques
 
 * Modos **Rápido**, **Completo**, **Personalizado** e **Incremental**, com configuração geral ou por notebook (árvore de pastas remota).
@@ -18,7 +40,7 @@ Sistema **centralizado** de backup e restauração para migrar os arquivos de 20
 
 ## Início rápido
 
-1. Gere os executáveis: `build\build.cmd` (veja [docs/COMPILACAO.md](docs/COMPILACAO.md)).
+1. Baixe os executáveis (links acima). Para compilar você mesmo, veja [docs/COMPILACAO.md](docs/COMPILACAO.md).
 2. Abra o `Servidor.exe` no computador central e escolha a pasta de destino.
 3. Abra o `Cliente.exe` (pendrive) em cada notebook.
 4. No servidor, clique em **Iniciar backup de todos**.

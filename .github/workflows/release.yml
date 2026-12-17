@@ -1,0 +1,90 @@
+name: Gerar executáveis
+
+# A cada envio para o branch principal, o GitHub compila o Servidor.exe e o Cliente.exe
+# em uma máquina Windows e publica uma Release com links diretos de download.
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Executar testes
+        run: dotnet test tests/BackupEscola.Tests -c Release
+
+  build:
+    name: Compilar no Windows e publicar
+    needs: testes
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Testes no Windows
+        run: dotnet test tests/BackupEscola.Tests -c Release
+        continue-on-error: true
+
+      - name: Gerar executáveis
+        shell: pwsh
+        run: ./build/build.ps1 -SkipTests
+
+      - name: Montar pacote
+        shell: pwsh
+        run: |
+          Copy-Item instalar.ps1 dist/
+          Compress-Archive -Path dist/* -DestinationPath BackupEscola.zip
+          Get-ChildItem dist, BackupEscola.zip | Format-Table Name, Length
+
+      - name: Guardar artefatos da compilação
+        uses: actions/upload-artifact@v4
+        with:
+          name: BackupEscola
+          path: dist/
+
+      - name: Publicar Release
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Backup Escola 1.0.${{ github.run_number }}
+          make_latest: true
+          body: |
+            ## Download
+
+            | Arquivo | Para quê |
+            |---|---|
+            | **Servidor.exe** | Computador central (painel de controle) |
+            | **Cliente.exe** | Cada notebook (pode rodar do pendrive) |
+            | **BackupEscola.zip** | Tudo junto, com manual |
+
+            Não precisa instalar nada: baixe e dê dois cliques.
+            Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**.
+
+            Instalação automática (PowerShell):
+            ```
+            irm https://github.com/${{ github.repository }}/releases/latest/download/instalar.ps1 | iex
+            ```
+
+            Compilado a partir do commit ${{ github.sha }}.
+          files: |
+            dist/Servidor.exe
+            dist/Cliente.exe
+            dist/Manual.html
+            instalar.ps1
+            BackupEscola.zip

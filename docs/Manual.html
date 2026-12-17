@@ -20,7 +20,8 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 <h2 id="1-preparacao-uma-vez">1. Preparação (uma vez)</h2>
 <h3 id="11-computador-central-servidor">1.1 Computador central (servidor)</h3>
 <ol>
-<li>Copie o <code>Servidor.exe</code> para uma pasta do computador central, por exemplo <code>C:\BackupEscola\</code>.</li>
+<li>Baixe o <code>Servidor.exe</code> em https://github.com/Fernando-Kehrwald/backup/releases/latest/download/Servidor.exe e coloque-o em uma pasta do computador central, por exemplo <code>C:\BackupEscola\</code>.
+   * Ou instale com um comando: abra o PowerShell e execute <code>irm https://github.com/Fernando-Kehrwald/backup/releases/latest/download/instalar.ps1 | iex</code>, depois escolha <strong>1</strong>. O comando cria o atalho "Backup Escola - Servidor" na Área de Trabalho.</li>
 <li>Ligue o HD externo ou escolha o disco que vai guardar os backups. Prefira um disco <strong>NTFS</strong> ou <strong>exFAT</strong>. Discos FAT32 não aceitam arquivos maiores que 4 GB.</li>
 <li>Abra o <code>Servidor.exe</code>.
    * Na primeira vez, ele pede a <strong>pasta de destino</strong>. Exemplo: <code>E:\BACKUPS_ESCOLA</code>.
@@ -33,7 +34,7 @@ blockquote{border-left:4px solid #2563eb;margin:12px 0;padding:6px 14px;backgrou
 </blockquote>
 <h3 id="12-pendrive">1.2 Pendrive</h3>
 <ol>
-<li>Copie o <code>Cliente.exe</code> para o pendrive.</li>
+<li>Baixe o <code>Cliente.exe</code> em https://github.com/Fernando-Kehrwald/backup/releases/latest/download/Cliente.exe e copie-o para o pendrive.</li>
 <li>Opcional, mas recomendado em redes Wi-Fi: crie no pendrive um arquivo <code>servidor.txt</code> com o IP do servidor, por exemplo <code>192.168.0.10</code>. Há um modelo pronto em <code>servidor.txt.exemplo</code>.</li>
 </ol>
 <hr />
